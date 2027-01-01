@@ -1,0 +1,72 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import * as c from './src/core.js';
+
+test('cache: bigger and more skewed means more hits', () => {
+  const small = c.cacheHitRate({ size: 10, skew: 1 }), big = c.cacheHitRate({ size: 80, skew: 1 });
+  assert.ok(big > small);
+  assert.ok(c.cacheHitRate({ size: 20, skew: 1.4 }) > c.cacheHitRate({ size: 20, skew: 0 }));
+  assert.equal(c.cacheHitRate({ size: 0, skew: 1 }), 0);
+  assert.ok(Math.abs(c.cacheHitRate({ size: 100, skew: 0 }) - 0.5) < 0.05);
+});
+test('ring moves about 1/N of keys, modulo moves most', () => {
+  const keys = Array.from({ length: 5000 }, (_, i) => `k${i}`), a = c.ring(['A', 'B', 'C', 'D']), b = c.ring(['A', 'B', 'C', 'D', 'E']);
+  const moved = keys.filter(k => c.owner(a, k) !== c.owner(b, k));
+  assert.ok(moved.length / 5000 > 0.1 && moved.length / 5000 < 0.3, String(moved.length));
+  assert.ok(moved.every(k => c.owner(b, k) === 'E'));
+  assert.ok(keys.filter(k => c.hash(k) % 4 !== c.hash(k) % 5).length / 5000 > 0.7);
+});
+test('instant retries keep the service down after the fault ends; a budget recovers', () => {
+  const end = m => c.retryStorm(m).good.at(-1);
+  assert.ok(end('instant') < 60, String(end('instant')));
+  assert.ok(end('budget') > 79); assert.ok(end('none') > 79);
+});
+test('token bucket allows the burst, then the steady rate', () => {
+  const b = new c.Bucket(5, 1); let ok = 0;
+  for (let i = 0; i < 10; i++) ok += b.take(0);
+  assert.equal(ok, 5); assert.equal(b.take(0.5), false); assert.equal(b.take(1), true); assert.equal(b.take(1), false);
+});
+test('bloom filter never forgets', () => {
+  const b = new c.Bloom(64, 3), w = ['ana', 'bo', 'cy', 'dee']; w.forEach(x => b.add(x));
+  assert.ok(w.every(x => b.has(x))); assert.equal(new c.Bloom().has('ana'), false);
+});
+test('continuous batching finishes sooner', () => {
+  const l = [2, 9, 3, 4, 8, 2, 3, 2]; assert.ok(c.batch(l, 4, true).total < c.batch(l, 4, false).total);
+});
+test('balancer skips dead servers', () => {
+  const r = c.rng(1);
+  for (const a of ['round', 'random', 'two', 'least']) for (let i = 0; i < 50; i++) assert.notEqual(c.pick(a, [0, null, 3], i, r), 1);
+  assert.equal(c.pick('least', [null, null], 0, r), -1);
+});
+
+test('route: A* finds an equally fast route and looks at fewer places', () => {
+  const r = c.rng(3);
+  for (let n = 0; n < 60; n++) {
+    const cost = Array.from({ length: 84 }, () => { const x = r(); return x < 0.12 ? Infinity : x < 0.3 ? 5 : 1; }); cost[24] = cost[35] = 1;
+    const a = c.route(12, 7, cost, 24, 35, false), b = c.route(12, 7, cost, 24, 35, true);
+    assert.equal(a.time, b.time); assert.ok(b.looked.size <= a.looked.size);
+    if (a.time < Infinity) assert.equal(a.path.slice(1).reduce((s, i) => s + cost[i], 0), a.time); else assert.equal(a.path.length, 0);
+  }
+});
+
+function greedy(seed) { // buys whatever most improves the next day, as a thoughtful player would
+  const g = c.newGame(), r = c.rng(seed);
+  while (!g.over) {
+    for (;;) {
+      const d = c.DAYS[g.day], now = c.runDay(g.own, d).served; if (now >= 0.98) break;
+      const opts = Object.keys(c.SHOP).filter(k => g.money >= c.SHOP[k].price && g.own[k] < c.SHOP[k].max)
+        .map(k => [k, c.runDay({ ...g.own, [k]: g.own[k] + 1 }, d).served - now + r() * 1e-6]).sort((a, b) => b[1] - a[1]);
+      if (!opts.length || opts[0][1] < 1e-4) break; c.buy(g, opts[0][0]);
+    }
+    c.play(g);
+  }
+  return g;
+}
+test('game: doing nothing loses, thinking wins, and it is not trivial', () => {
+  const idle = c.newGame(); while (!idle.over) c.play(idle);
+  assert.equal(idle.over, 'lost');
+  const g = greedy(1); assert.equal(g.over, 'won', JSON.stringify([g.happy, g.own]));
+  let wins = 0; for (let s = 0; s < 200; s++) { const q = c.newGame(), r = c.rng(s), k = Object.keys(c.SHOP); while (!q.over) { for (let i = 0; i < 3; i++) c.buy(q, k[Math.floor(r() * k.length)]); c.play(q); } wins += q.over === 'won'; }
+  console.log(`greedy happy ${g.happy}, served ${g.log.map(x => Math.round(x.served * 100))}, idle lasted ${idle.day} days, random play wins ${wins}/200`);
+  assert.ok(wins < 100);
+});

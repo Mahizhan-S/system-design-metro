@@ -1,0 +1,69 @@
+# 19. Inside storage engines
+
+**Level:** advanced. **Needs:** chapters 05 and 06.
+
+You will rarely write a storage engine. Knowing how one works tells you why a database is fast at some things and slow at others.
+
+## The write-ahead log
+
+Updating many places on disk is slow and can be interrupted halfway. So databases first append the change to a **log** and flush it. After a crash, they replay the log. Appending is the cheapest thing a disk does.
+
+`fsync` is the call that forces data to the device. Skipping it makes benchmarks look wonderful and loses data when the power fails. **Group commit** shares one flush among many transactions.
+
+## B-tree
+
+Data sits in fixed-size pages (often 8 or 16 KB) arranged as a wide tree. To change a row: find its page, change it in memory, log it, and write the page later.
+
+- Reads: a few page lookups, mostly cached. Predictable.
+- Writes: changing 100 bytes may mean writing a whole page, in random places.
+- Used by PostgreSQL, MySQL InnoDB and SQL Server.
+
+Random keys such as UUIDv4 scatter inserts over the whole index. Time-ordered keys (UUIDv7, Snowflake IDs) keep inserts at one end, which is friendlier to the cache.
+
+## LSM tree
+
+1. Writes go to the log and to a sorted table in memory (**memtable**).
+2. When full, it is written to disk as an unchangeable sorted file (**SSTable**).
+3. A read checks the memtable, then files from newest to oldest. **Bloom filters** skip files that cannot contain the key.
+4. Background **compaction** merges files and drops old versions.
+
+Deletes are also writes: a **tombstone** marks the key as gone until compaction removes it. Many tombstones make range reads slow.
+
+Used by RocksDB, Cassandra, ScyllaDB and, in origin, [Bigtable](https://research.google/pubs/bigtable-a-distributed-storage-system-for-structured-data/).
+
+## Comparing them
+
+| | B-tree | LSM tree |
+|---|---|---|
+| Writes | Random, in place | Sequential, batched |
+| Point reads | Fast and steady | May check several files |
+| Range reads | Very good | Good, must merge files |
+| Space | Some empty space in pages | Compresses well, holds old versions briefly |
+| Typical surprise | Bloat, page splits | Compaction competing with your traffic |
+
+Three costs trade against one another: **write amplification** (bytes written to disk per byte you wrote), **read amplification** and **space amplification**. Improving one usually worsens another.
+
+## Row and column layouts
+
+```text
+Rows:    [1, Ana, 30] [2, Bo, 25] [3, Cy, 41]      fetch one person: one read
+Columns: [1, 2, 3] [Ana, Bo, Cy] [30, 25, 41]     average age: read one column
+```
+
+Columns hold similar values, so they compress well, and CPUs can process them in batches. Parquet is the common file format for this.
+
+## Check yourself
+
+1. Why do LSM databases handle heavy writes well?
+2. A Cassandra table used as a queue gets slower over time. Why?
+3. Why may UUIDv4 primary keys slow a large MySQL table?
+
+<details><summary>Answers</summary>
+
+1. They turn random writes into sequential appends and batched merges.
+2. Deleted items leave tombstones, and each read at the head of the queue must step over them.
+3. InnoDB stores rows in primary key order, so random keys touch random pages, causing splits and cache misses.
+
+</details>
+
+**Next:** [20. Batch and stream processing](20-batch-and-streams.md)

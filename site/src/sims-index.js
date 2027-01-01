@@ -1,0 +1,2 @@
+/** Which simulator belongs to which lesson. */
+export const simFor = { '03-numbers-and-estimation': 'estimate', '05-relational-databases': 'index', '07-caching': 'cache', '08-load-balancing-and-cdn': 'balancer', '09-queues-and-streams': 'queue', '11-replication': 'quorum', '12-sharding': 'ring', '13-consistency-and-consensus': 'raft', '15-reliability': 'retries', '17-running-in-production': 'slo', '22-clever-data-structures': 'bloom', '23-ai-systems': 'batching', '25-architecture-styles-field-guide': 'styles', 'case-02-rate-limiter': 'bucket', 'case-18-maps': 'route' };

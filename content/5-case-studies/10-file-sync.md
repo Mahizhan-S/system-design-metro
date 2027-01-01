@@ -1,0 +1,45 @@
+# Design a file sync service
+
+**Difficulty:** medium to hard. **The hard part:** syncing efficiently, and handling conflicts.
+
+## Requirements
+
+- Files sync across devices, work offline, can be shared, and keep versions.
+- Never lose a user's data. Small edits to large files sync quickly.
+
+## Design
+
+```text
+Device [watcher, local DB] --metadata--> Sync service --> Metadata DB
+        |                                     |
+        +--blocks--> Object storage           +--> notify other devices
+```
+
+Separate **metadata** (small, needs transactions) from **content** (large, unchangeable blocks).
+
+## Deep dives
+
+**Blocks.** Cut files into blocks of about 4 MB, each named by its hash. A file version is a list of hashes.
+- Changing one paragraph of a 1 GB file uploads one block.
+- Blocks already stored need not be sent.
+- Interrupted uploads continue.
+
+With fixed-size blocks, inserting one byte at the start shifts every block after it. **Content-defined chunking** cuts where the data matches a pattern, so only nearby blocks change.
+
+Naming data by its own hash is called **content addressing**. Blocks never change: a different content is simply a different name. Git works in the same way.
+
+**Upload order.** Send blocks first, then commit the metadata in one transaction. Readers never see a file whose blocks are missing.
+
+**Sync.** Each account has a log of changes with rising numbers. A device says "I have up to 1,841" and receives the rest. Notifications only mean "check now", so missing one does no harm. This is the same idea as in [chat](06-chat.md).
+
+**Conflicts.** Two devices edit offline. When committing, a device states which version it started from. If that is no longer current, save the second as a **conflicted copy**. Merging unknown file types automatically risks destroying work.
+
+**Deleting.** Mark as deleted and keep for 30 days. Unused blocks are removed by a background job that must be careful: a block may just have been referenced again. Wait a grace period.
+
+**Deduplication across users** saves space and can reveal who has a file. Limiting it to within an account is safer.
+
+**Sharing.** Check permissions on the server on each access, inherited from folders.
+
+## Push further
+
+A user moves a folder with 200,000 files. How do you make that one operation?
