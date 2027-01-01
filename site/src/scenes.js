@@ -25,12 +25,12 @@ export const scenes = {
   ['Finally, the request', 'HTTP asks for the page. The server asks its database and answers.', 'user>app>db>app>user'],
   ['A packet goes missing', 'TCP notices and sends it again, so data is complete but late. UDP would simply carry on, which suits live calls.', '!user>app;user>app', { note: { app: 'lost!' } }],
   ['Shorten the trip', 'With an edge nearby, the handshakes travel a few kilometres rather than an ocean.', 'user>cdn>user;~cdn>app', { cut: 'user-app' }]] },
-'03-numbers-and-estimation': { n: 'user:200M users@0,1 app:Posts service@1,1 cache:Cache@2,0 db:Posts database@3,1 st:Photo storage@3,2 cdn:CDN@1,2', s: [
+'03-numbers-and-estimation': { n: 'user:200M users@1,1 app:Posts service@2,1 cache:Cache@2,2 db:Posts database@2,0 st:Photo storage@1,0 cdn:CDN@1,2', s: [
   ['Start with people', '200 million people a day each write 2 posts and read 50. What does that do to our machines?', 'user>app'],
   ['Writes', '400 million posts a day divided by 86,400 seconds is about 4,600 a second. At peak, perhaps 14,000.', 'user>app>db', { note: { db: '14,000/s peak' } }],
   ['Reads', '10 billion a day is about 116,000 a second. Therefore: a cache.', 'user>app>cache>app>user', { note: { cache: '350,000/s peak' } }],
   ['Text storage', '400 million × 1 KB is 400 GB a day, or 146 TB a year. Therefore: more than one database machine.', 'app>db', { note: { db: '146 TB/year' } }],
-  ['Photos change everything', 'If 1 post in 10 has a 1 MB photo, that is 40 TB a day, 100 times the text. Therefore: object storage and a CDN.', 'user>app>st;user>cdn>st', { note: { st: '40 TB/day' } }]] },
+  ['Photos change everything', 'If 1 post in 10 has a 1 MB photo, that is 40 TB a day, 100 times the text. Therefore: object storage and a CDN.', 'user>st;user>cdn>user;~st>cdn', { note: { st: '40 TB/day' } }]] },
 '03b-measuring-speed': { n: 'user:Visitor@1,1 app:Page@3,1 w1:Prices@3,0 w2:Reviews@4,1 w3:Stock@3,2 w4:Stock copy@4,2', s: [
   ['One page, three calls', 'The page asks three services at once. Each usually answers in 10 ms.', 'user>app;app>w1>app;app>w2>app;app>w3>app', { note: { app: '10 ms' } }],
   ['One has a bad moment', 'Stock takes a full second. The others are done, but the page must wait.', 'app>w3', { hot: 'w3', note: { w3: '1,000 ms', app: 'waiting' } }],
@@ -160,7 +160,7 @@ export const scenes = {
   ['Find the seams', 'Inside, divide by business area rather than technical layer.', 'user>app>db', { note: { app: 'modules' } }],
   ['Move one part out', 'The catalogue has different scaling needs, so it leaves first. A proxy can route gradually.', 'user>app>db;app>w3>db3'],
   ['Each owns its data', 'No one reads another\'s tables. You ask through the API or listen to events.', 'user>app>w1>db1;app>w2>db2;app>w3>db3', { cut: 'app-db', bad: 'db', note: { app: 'now only routes', db: 'retired' } }],
-  ['The trap', 'Services sharing one database must change together. That is a distributed monolith: all the cost, no benefit.', 'w1>db2;w2>db2;w3>db2', { cut: 'w1-db1 w3-db3', bad: 'db', hot: 'db2', note: { db2: 'shared!' } }]] },
+  ['The trap', 'Services sharing one database must change together. That is a distributed monolith: all the cost, no benefit.', 'w1>db2;w2>db2;w3>db2', { cut: 'w1-db1 w3-db3', bad: 'db db1 db3', hot: 'db2', note: { db2: 'shared!' } }]] },
 '17-running-in-production': { n: 'user:Users@0,1 lb:Router@1,1 app1:Version 1@3,0 app2:Version 2@3,2 doc:Dashboard@4,1', s: [
   ['A new version', 'Version 2 is ready and passed every test. Will it survive real users?', 'user>lb>app1'],
   ['Try 1%', 'The canary gets a tiny share of traffic. If it is bad, few people are affected.', 'user>lb>app1;~lb>app2', { note: { app2: '1%' } }],
