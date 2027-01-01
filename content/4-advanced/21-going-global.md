@@ -56,4 +56,4 @@ GeoDNS is simple but slow to change. **Anycast** announces the same IP address f
 
 </details>
 
-**Next:** [22. Clever data structures](22-clever-data-structures.md)
+**Next:** [Apps that work offline](21b-apps-that-work-offline.md)

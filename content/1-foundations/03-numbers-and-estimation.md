@@ -34,7 +34,7 @@ Averages hide pain. If 99 requests take 10 ms and one takes 5 s, the average is 
 
 Percentiles matter more as you fan out. If a page calls 100 services and each is slow 1% of the time, the chance that at least one is slow is 1 − 0.99^100 ≈ 63%. Rare slowness becomes the normal experience. This is the subject of [The Tail at Scale](https://research.google/pubs/the-tail-at-scale/).
 
-Do not average percentiles from several servers. Combine the histograms, then compute.
+Do not average percentiles from several servers. Combine the histograms, then compute. [How slow is slow?](03b-measuring-speed.md) explains all of this step by step.
 
 ## Numbers to memorise
 
@@ -120,4 +120,4 @@ An estimate that does not end in "therefore" was wasted time.
 
 </details>
 
-**Next:** [04. Designing APIs](04-designing-apis.md)
+**Next:** [How slow is slow?](03b-measuring-speed.md)

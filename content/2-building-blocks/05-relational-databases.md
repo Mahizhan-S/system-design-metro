@@ -133,4 +133,4 @@ Each PostgreSQL connection is a process with real memory cost. 50 app servers wi
 
 **Go deeper (free):** [Use The Index, Luke](https://use-the-index-luke.com/), [PostgreSQL MVCC](https://www.postgresql.org/docs/current/mvcc.html)
 
-**Next:** [06. NoSQL and choosing a database](06-nosql-and-choosing-a-database.md)
+**Next:** [When transactions collide](05b-when-transactions-collide.md)

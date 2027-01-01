@@ -19,6 +19,18 @@ The shuffle is the expensive part, because it crosses the network. Spark keeps t
 
 **Skew:** if one key is 30% of the data, one machine does 30% of the work while the rest wait. Split the hot key with a random suffix, combine partly, then merge. If one side of a join is small, send a copy to every machine and avoid the shuffle.
 
+### Three ways to join
+
+"Add each customer's country to a billion clicks." Asking a database a billion times would take days and crush it. Bring the two sides together instead:
+
+| Join | When | How |
+|---|---|---|
+| **Broadcast** | One side is small | Every machine holds all of it in memory |
+| **Partitioned hash** | Both are large and split the same way | Each machine joins only its own slice |
+| **Sort-merge** | Both are large | Shuffle and sort by key, then walk through both together |
+
+Good engines choose for you, if you describe the join rather than write the loops.
+
 Batch jobs should be **repeatable**: same input, same output, written to a new location and switched in one step. Then a failed run is fixed by running it again.
 
 ## Streams: two kinds of time
@@ -39,6 +51,16 @@ A phone in a tunnel sends events ten minutes late. Counting by processing time p
 ### Watermarks
 
 When can you close the 12:00 window? A **watermark** is the system's estimate that events up to some time have all arrived. Close too early and you miss late events. Too late and results are delayed. Choose an allowed lateness, then either drop, correct or divert anything later.
+
+### Joining streams
+
+| Join | Example | Remembers |
+|---|---|---|
+| Stream with stream | A search and the click that followed | Recent events from both sides, for a limited time |
+| Stream with table | A click, plus the customer's country | A local copy of the table, kept fresh by its changes |
+| Table with table | Posts and followers, giving a ready feed | Both tables, updating the result on every change |
+
+If a customer moves house today, which country do yesterday's clicks get? Decide, and store the version you used. Otherwise a rerun gives another answer.
 
 ### State and failure
 
@@ -77,4 +99,4 @@ The database is the source, and everything else is a **derived view** that can b
 
 </details>
 
-**Next:** [21. Going global](21-going-global.md)
+**Next:** [One log, many views](20b-one-log-many-views.md)

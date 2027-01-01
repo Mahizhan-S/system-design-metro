@@ -118,4 +118,4 @@ Read [Kleppmann on distributed locking](https://martin.kleppmann.com/2016/02/08/
 
 **Go deeper (free):** [Kleppmann's Cambridge notes](https://www.cl.cam.ac.uk/teaching/2122/ConcDisSys/dist-sys-notes.pdf) and [lectures](https://www.youtube.com/playlist?list=PLeKd45zvjcDFUEv_ohr_HdUFe97RItdiB)
 
-**Next:** [14. Transactions and idempotency](14-transactions-and-idempotency.md)
+**Next:** [Which came first?](13b-putting-events-in-order.md)

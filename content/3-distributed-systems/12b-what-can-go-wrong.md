@@ -74,3 +74,5 @@ When you must spread out, test for these faults on purpose: cut the network, pau
 </details>
 
 **Go deeper:** [The Network is Reliable](https://aphyr.com/posts/288-the-network-is-reliable) (free, real stories), and the chapter on the trouble with distributed systems in Martin Kleppmann's *Designing Data-Intensive Applications*, which shaped this lesson.
+
+**Next:** [13. Consistency and consensus](13-consistency-and-consensus.md)

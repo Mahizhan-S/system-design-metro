@@ -76,3 +76,11 @@ test('clocks and isolation levels', () => {
   const ok = w => ['rc', 'si', 'ser'].map(l => c.collide(w, l).ok);
   assert.deepEqual(ok('stock'), [false, true, true]); assert.deepEqual(ok('rota'), [false, false, true]); assert.deepEqual(ok('report'), [false, true, true]);
 });
+
+test('tail latency, Lamport clocks, columns and carts', () => {
+  assert.equal(Math.round(c.slowPages(100, .01) * 100), 63); assert.ok(c.slowPages(100, .01, true) < .011);
+  const r = c.lamport(['A', 'A', 'AB', 'BA']); assert.ok(r[2].broken); assert.ok(r.every(x => !x.to || x.smart[1] > x.smart[0]));
+  const s = c.scanned(1e9, 100, 4, 1); assert.equal(s.row / s.col, 25);
+  const base = ['milk', 'eggs'], m = h => c.mergeCarts(base, ['milk', 'eggs', 'bread'], ['milk'], h).join();
+  assert.deepEqual([m('last'), m('join'), m('crdt')], ['milk', 'milk,eggs,bread', 'milk,bread']);
+});

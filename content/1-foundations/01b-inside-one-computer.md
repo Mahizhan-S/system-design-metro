@@ -78,3 +78,5 @@ One machine also has a ceiling, a price that climbs steeply near that ceiling, a
 3. No. The program is waiting for something else, such as the disk, a lock, or another service. Find out which.
 
 </details>
+
+**Next:** [02. Networking and the web](02-networking-and-the-web.md)

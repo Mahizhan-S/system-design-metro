@@ -71,3 +71,5 @@ The first is strict, the second is pessimistic, the third is optimistic. Optimis
 </details>
 
 **Go deeper:** [PostgreSQL: transaction isolation](https://www.postgresql.org/docs/current/transaction-iso.html) (free), and the chapter on transactions in Martin Kleppmann's *Designing Data-Intensive Applications*, which shaped this lesson.
+
+**Next:** [Tables, documents or graphs?](05c-choosing-a-data-model.md)

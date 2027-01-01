@@ -9,7 +9,7 @@ export const scenes = {
   ['Add a second app', 'A load balancer shares the work. This works only because the apps keep nothing between requests.', 'user>lb>app1;user>lb>app2'],
   ['Now the database struggles', 'You moved the bottleneck. Every app asks the same questions again and again.', 'app1>db;app2>db', { hot: 'db', note: { db: 'overloaded' } }],
   ['Remember the answers', 'A cache keeps popular results in memory, so most reads never reach the database.', 'app1>cache>app1', { note: { cache: '95% hits' } }],
-  ['Do slow work later', 'Emails and image processing go into a queue. The user gets an answer at once.', 'user>lb>app2>user;~app2>q>w'],
+  ['Do slow work later', 'Emails and image processing go into a queue. The user gets an answer at once.', 'user>lb>app2>lb>user;~app2>q>w'],
   ['Move files closer', 'A CDN serves images from a city near the user. Each part you see here solved one specific pain.', 'user>cdn>user']] },
 '01b-inside-one-computer': { n: 'gpu:CPU@1,1 cache:CPU cache@2,0 app:Memory@3,1 st:Disk@4,1 user:You@0,1 net:Another computer@2,2', s: [
   ['Open a program', 'It sleeps on the disk. Opening it copies it into memory, where the CPU can work with it.', 'user>gpu;st>app>gpu'],
@@ -31,12 +31,18 @@ export const scenes = {
   ['Reads', '10 billion a day is about 116,000 a second. Therefore: a cache.', 'user>app>cache>app>user', { note: { cache: '350,000/s peak' } }],
   ['Text storage', '400 million × 1 KB is 400 GB a day, or 146 TB a year. Therefore: more than one database machine.', 'app>db', { note: { db: '146 TB/year' } }],
   ['Photos change everything', 'If 1 post in 10 has a 1 MB photo, that is 40 TB a day, 100 times the text. Therefore: object storage and a CDN.', 'user>cdn>st', { note: { st: '40 TB/day' } }]] },
+'03b-measuring-speed': { n: 'user:Visitor@0,1 app:Page@1,1 w1:Prices@3,0 w2:Reviews@3,1 w3:Stock@3,2 w4:Stock copy@4,2', s: [
+  ['One page, three calls', 'The page asks three services at once. Each usually answers in 10 ms.', 'user>app;app>w1>app;app>w2>app;app>w3>app', { note: { app: '10 ms' } }],
+  ['One has a bad moment', 'Stock takes a full second. The others are done, but the page must wait.', 'app>w3', { hot: 'w3', note: { w3: '1,000 ms', app: 'waiting' } }],
+  ['The slowest decides', 'Each call is slow only 1 time in 100. With 100 calls, 63 pages in 100 are slow.', 'app>user', { hot: 'app', note: { app: '63% slow' } }],
+  ['The average hides it', 'The dashboard says "average 20 ms". The people who waited a second disagree. Look at p99.', 'user>app', { note: { user: 'p99: 1 s' } }],
+  ['Ask twice', 'No answer after 20 ms? Ask a copy as well, and use whichever replies first.', 'app>w3;app>w4>app>user', { hot: 'w3', note: { w4: '12 ms', app: '32 ms' } }]] },
 '04-designing-apis': { n: 'user:Client@0,1 lb:API gateway@1,1 app:Orders API@2,1 db:Orders@4,1 q:Jobs@3,2 w:Exporter@4,2', s: [
   ['A clear request', 'POST /orders with a token. The gateway checks who is calling. Identity comes from the token, never from the body.', 'user>lb>app>db'],
   ['The reply gets lost', 'The order was saved, but the client never heard. Should it try again?', 'user>lb>app>db;!app>lb', { note: { user: '???' } }],
   ['Retry safely', 'The client sends the same idempotency key. The server recognises it and returns the first result, with no second order.', 'user>lb>app>db>app>lb>user', { note: { db: 'key seen before' } }],
   ['Too many calls', 'The gateway answers 429 with Retry-After, before the expensive parts are touched.', 'user>lb>user', { hot: 'lb', note: { lb: '429' } }],
-  ['A slow job', 'For an export, answer 202 straight away. The client checks back, or receives a webhook.', 'user>lb>app>user;~app>q>w']] },
+  ['A slow job', 'For an export, answer 202 straight away. The client checks back, or receives a webhook.', 'user>lb>app>lb>user;~app>q>w']] },
 '05-relational-databases': { n: 'user1:Ana@0,0 user2:Bo@0,2 app:Shop@1,1 id:Index@2,0 db:Products@3,1 doc:Write-ahead log@4,1', s: [
   ['Without an index', 'To find one product, the database reads every row. Ten million of them.', 'user1>app>db', { hot: 'db', note: { db: 'reads all rows' } }],
   ['With an index', 'A B-tree finds the row in about four steps, like the index at the back of a book.', 'user1>app>id>db', { note: { id: '4 steps' } }],
@@ -49,7 +55,13 @@ export const scenes = {
   ['Both see two', 'Each reads a frozen snapshot, which says 2. So each decides that leaving is safe.', 'app>clock>app', { note: { clock: 'still says 2' } }],
   ['Nobody left', 'They changed different rows, so nothing looked like a conflict. This is write skew.', 'app>db', { hot: 'db', note: { db: 'on call: 0' } }],
   ['Check at commit', 'Serializable notices that Bo decided using old facts, and cancels him.', 'user1>app>lock>db;!user2>app', { note: { lock: 'one cancelled' } }],
-  ['Try again', 'The app retries for Bo. Now the count is 1, so the rule holds and he is told no.', 'user2>app>db>app>user2', { note: { db: 'on call: 1' } }]] },
+  ['Try again', 'The app retries for Bo. Now the count is 1, so the rule holds and he is told no.', 'user2>app>lock>db>app>user2', { note: { db: 'on call: 1' } }]] },
+'05c-choosing-a-data-model': { n: 'user:You@0,1 app:Profile page@1,1 db:Tables@3,0 doc:Document@3,1 net:Graph@3,2', s: [
+  ['One profile', 'A name, a town, three past jobs. How should we store Ana?', 'user>app'],
+  ['As tables', 'Each fact lives in one place: person, jobs, town. To show the page, join them.', 'app>db>app', { note: { db: '3 tables' } }],
+  ['As a document', 'Everything about Ana in one piece. One read, and the page is ready.', 'app>doc>app>user', { note: { doc: '1 read' } }],
+  ['The town is renamed', 'Tables change one row. Documents hold a million copies of the old name.', 'app>db;app>doc', { hot: 'doc', note: { db: '1 row', doc: '1,000,000 edits' } }],
+  ['Friends of friends', '"Who can introduce me?" means following links, and nobody knows how many. That is a graph question.', 'app>net>app', { note: { net: '4 hops' } }]] },
 '06-nosql-and-choosing-a-database': { n: 'app:Your app@0,1 db1:Relational@2,0 cache:Key-value@2,1 db2:Wide-column@2,2 se:Search@4,0 st:Object storage@4,1 db3:Warehouse@4,2', s: [
   ['Start relational', 'Tables, joins and transactions. The right default until you can name what it fails at.', 'app>db1'],
   ['Lookups by key', 'Sessions and counters need no joins, only speed. Key-value stores do that one thing very well.', 'app>cache>app', { note: { cache: 'under 1 ms' } }],
@@ -115,6 +127,13 @@ export const scenes = {
   ['The network splits', 'Node 1 is left with only Node 5. Two of five is no majority, so it cannot commit anything.', '!user>db1;db1>db5', { hot: 'db1', note: { db1: 'stuck' } }],
   ['The others carry on', 'Nodes 2, 3 and 4 are a majority. They elect Node 3 with a higher term.', 'db2>db3;db4>db3', { note: { db3: 'leader, term 2' } }],
   ['Healing', 'The network returns. Node 1 sees the higher term, steps down and catches up. Nothing committed was lost.', 'db3>db2;db3>db4;~db3>db1', { note: { db1: 'follower' } }]] },
+'13b-putting-events-in-order': { n: 'user1:Ana@0,0 user2:Bo@0,2 db1:Server A@2,0 db2:Server B@2,2 doc:Shared log@4,1', s: [
+  ['A question', 'Ana asks: "Lunch?" Server A gives it number 1.', 'user1>db1', { note: { db1: 'no. 1' } }],
+  ['It reaches Bo', 'The message carries its number. Server B jumps past it.', 'db1>db2>user2', { note: { db2: 'no. 2' } }],
+  ['The answer', 'Bo says "Yes!" and gets 3. Question before answer, with no clock involved.', 'user2>db2>db1>user1', { note: { db2: 'no. 3' } }],
+  ['Two at once', 'Both want the username "star". Neither server knows about the other.', 'user1>db1;user2>db2', { hot: 'db1 db2', note: { db1: 'star?', db2: 'star?' } }],
+  ['One list for all', 'Both claims go into one shared log. Everyone reads it in the same order.', 'db1>doc;db2>doc', { note: { doc: '1: Ana, 2: Bo' } }],
+  ['First line wins', 'Ana gets the name. Bo is told at once, and every server agrees.', 'doc>db1>user1;!doc>db2', { note: { db1: 'yours', db2: 'taken' } }]] },
 '14-transactions-and-idempotency': { n: 'user:Customer@0,1 app:Orders@1,1 db:Orders + outbox@1,2 st:Stock@3,0 bank:Payment@3,1 car:Shipping@3,2', s: [
   ['Three services, one order', 'Reserve stock, take payment, ship. No single transaction covers all three.', 'user>app;app>st;app>bank;app>car'],
   ['Shipping fails', 'Stock is reserved and the card is charged, but the parcel cannot be sent.', 'app>st;app>bank;!app>car', { bad: 'car' }],
@@ -122,6 +141,13 @@ export const scenes = {
   ['The sneaky crash', 'The order is saved, then the app crashes before telling anyone. The event is lost forever.', 'app>db', { bad: 'app', note: { app: 'crash!' } }],
   ['The outbox', 'Save the event in the same transaction as the order. A relay publishes it later, perhaps twice.', 'app>db;~db>car', { note: { db: 'order + event' } }],
   ['Twice is fine', 'Every receiver remembers event IDs. Outbox plus idempotent receivers: learn this pair.', '~db>car', { note: { car: 'duplicate, skip' } }]] },
+'14b-workflows-that-survive': { n: 'user:Customer@0,1 w1:Worker 1@1,0 w2:Worker 2@1,2 doc:History@2,1 bank:Payment@4,0 car:Courier@4,2', s: [
+  ['Start the order', 'Worker 1 charges the card, then writes the result in the history.', 'user>w1>bank;w1>doc', { note: { doc: '1. paid' } }],
+  ['Crash', 'Worker 1 dies before booking the courier. In ordinary code, the order is now lost.', '!w1>car', { bad: 'w1', note: { w1: 'gone' } }],
+  ['Someone else continues', 'Worker 2 runs the same function from the top, and reads the history first.', 'doc>w2', { bad: 'w1', note: { w2: 'replaying' } }],
+  ['Skip what is done', '"Charge card" already has a result, so it is not repeated. The next step runs for real.', 'w2>car;w2>doc', { bad: 'w1', note: { doc: '1. paid, 2. booked' } }],
+  ['The gap that remains', 'What if the crash comes after charging, but before writing? It charges again. Your idempotency key saves you.', 'w2>bank', { hot: 'bank', note: { bank: 'key seen, skip' } }],
+  ['Sleep for two days', 'The wait is stored too. No machine has to stay awake for it.', '~doc>w2>user', { note: { doc: 'wake: Thursday' } }]] },
 '15-reliability': { n: 'user:Users@0,1 app:Shop@1,1 w1:Checkout@3,0 w2:Recommendations@3,2 db:Database@4,1', s: [
   ['All is well', 'The shop calls two services. Everyone is happy.', 'user>app>w1>db;app>w2>db'],
   ['One gets slow', 'Recommendations now take 10 seconds. The shop\'s threads all wait for them.', '~app>w2', { hot: 'w2', note: { w2: '10 s' } }],
@@ -141,6 +167,13 @@ export const scenes = {
   ['Compare', 'Watch errors and latency for both versions side by side.', '~app1>doc;~app2>doc', { note: { doc: 'v2: 4% errors' } }],
   ['Roll back first', 'Stop the harm now, investigate later. The logs will still be there.', 'user>lb>app1', { bad: 'app2', note: { app1: '100%' } }],
   ['Spend the budget', '99.9% allows 43 minutes of failure a month. This used a few seconds, so you can try again tomorrow.', 'user>lb>app1;~lb>app2;~app2>doc', { note: { doc: 'budget: 98%' } }]] },
+'17b-testing-the-unlikely': { n: 'app:Your system@1,1 clock:Fake clock@0,0 net:Fake network@0,2 doc:Promises@3,0 w:Simulator@3,2 id:Seed@4,1', s: [
+  ['Write the promise', '"No seat is sold twice." Without this line, a test has nothing to check.', 'doc>app', { note: { doc: 'never twice' } }],
+  ['Normal tests pass', 'They try the orders of events you thought of. Production tries all the others.', 'doc>app', { note: { app: 'all green' } }],
+  ['Fake the world', 'Time, network and disks are now under our control. One number, the seed, decides all of it.', 'id>w>net>app;clock>app', { note: { id: '48213' } }],
+  ['A million bad days', 'Messages come late, machines stop, clocks jump. Years of faults in one night.', 'w>net>app;!w>clock', { hot: 'app', note: { app: 'night 1' } }],
+  ['Found one', 'Seed 48213 sells seat 12 twice. In production you would have seen this once, and never again.', 'app>doc', { bad: 'app', note: { doc: 'broken!' } }],
+  ['Play it again', 'The same seed gives the same disaster, as often as you like. Now you can fix it.', 'id>w>net>app', { note: { app: 'fixed' } }]] },
 '18-security': { n: 'user:Ana@0,0 user2:Mallory@0,2 lb:Gateway@1,1 app:Invoices@2,1 db:Invoices data@4,1 lock:Identity@2,0', s: [
   ['Who are you?', 'Ana signs in and receives a short-lived token. That is authentication.', 'user>lb>lock'],
   ['May you do this?', 'Ana asks for invoice 123. The service checks that it is hers. That is authorisation.', 'user>lb>app>db'],
@@ -153,18 +186,44 @@ export const scenes = {
   ['Flush', 'When memory is full, write it out as one sorted file that never changes.', 'cache>st1'],
   ['Reading', 'Check memory, then the files from new to old. A Bloom filter says which files cannot have it.', 'cache>id;cache>st1>st2', { note: { id: 'skip this one' } }],
   ['Tidy up', 'Compaction merges files and drops old versions. It competes with your traffic for the disk.', '~st1>st2>st3', { note: { st3: 'compact' } }]] },
+'19b-storing-data-for-analysis': { n: 'user1:Shoppers@0,0 app:Shop@1,0 db:Orders@2,0 q:Changes@2,1 db2:Warehouse@3,1 st:Lake@3,2 user2:Analyst@4,0', s: [
+  ['The shop', 'Small questions, one order at a time. Rows are perfect for this.', 'user1>app>db>app>user1'],
+  ['A big question', '"Which cakes sell when it rains?" It reads every order, and the checkout slows down.', 'user2>db', { hot: 'db', note: { db: 'reads it all' } }],
+  ['Give it its own home', 'Changes flow into a warehouse. The analyst asks there, and shoppers notice nothing.', '~db>q>db2;user2>db2', { note: { db2: 'a copy' } }],
+  ['Store columns', 'The question needs 4 columns of 100. Reading only those is 25 times less work.', 'user2>db2>user2', { note: { db2: '4 of 100' } }],
+  ['Keep the raw files', 'Everything also goes into cheap storage. Next year you will have a question nobody thought of.', '~q>st', { note: { st: 'raw' } }]] },
+'19c-databases-built-for-the-cloud': { n: 'user:Queries@0,1 db1:Compute 1@2,0 db2:Compute 2@2,1 db3:Compute 3@2,2 cache:Local cache@3,0 st:Object storage@4,1', s: [
+  ['One big box', 'In a classic database, the data lives on the machine that runs the queries.', 'user>db1', { note: { db1: 'data + work' } }],
+  ['Separate them', 'Data moves to shared storage. The machine only does the thinking.', 'user>db1>st>db1>user', { note: { st: 'all data' } }],
+  ['Month end', 'Three machines read the same files at once. Nothing had to be copied.', 'user>db1>st;user>db2>st;user>db3>st'],
+  ['One breaks', 'Nothing lived on it. Start another and carry on.', 'user>db1>st;user>db3>st', { bad: 'db2', note: { db2: 'replaceable' } }],
+  ['The price', 'Storage answers in tens of milliseconds, so keep busy data close.', 'user>db1>cache>db1>user', { note: { cache: 'under 1 ms', st: '30 ms' } }],
+  ['Night', 'Nobody asks, so nothing runs. You pay only for storage.', '', { bad: 'db1 db2 db3', note: { st: 'still here' } }]] },
 '20-batch-and-streams': { n: 'phone:Phones@0,1 q:Event log@1,1 w:Stream job@2,0 db:Dashboard@4,0 st:Raw storage@2,2 w2:Nightly job@3,2 doc:Exact report@4,2', s: [
   ['Events arrive', 'Every tap is appended to a log that keeps its order and its history.', 'phone>q'],
   ['Count by minute', 'The stream job groups events into one-minute windows and updates the dashboard.', 'phone>q>w>db', { note: { w: '12:00 – 12:01' } }],
   ['Late from the tunnel', 'A phone reconnects with events from ten minutes ago. Use the time they happened, not when they arrived.', '~phone>q>w', { note: { phone: '10 min late' } }],
   ['When to close?', 'A watermark says "probably everything up to 12:01 is here". Late events then correct the result.', 'w>db', { note: { w: 'watermark' } }],
   ['Keep the raw events', 'Store everything cheaply. Any bug can be fixed by computing again.', '~q>st>w2>doc']] },
+'20b-one-log-many-views': { n: 'user:User@0,1 app:App@1,1 doc:The log@2,1 se:Search@4,0 cache:Cache@4,1 db:New screen@4,2', s: [
+  ['Write to everything?', 'The app updates search and cache itself. One write fails, and now they disagree forever.', 'app>cache;!app>se', { hot: 'se', note: { se: 'old price', cache: 'new price' } }],
+  ['Write once', 'The app adds one line to the log. That is the truth.', 'user>app>doc', { note: { doc: 'price = 9' } }],
+  ['Everyone follows', 'Each store reads the same lines in the same order, so all of them end up equal.', '~doc>se;~doc>cache', { note: { se: 'price = 9', cache: 'price = 9' } }],
+  ['A bug!', 'Search was filled with nonsense for a day. Empty it, fix the code, and replay.', '~doc>se', { bad: 'se', note: { se: 'rebuilding' } }],
+  ['A new idea', 'Next year you want another screen. Build it from the log, beside the old one.', '~doc>db', { note: { db: 'from line 1' } }],
+  ['A double click', 'Two clicks, two proper requests. Only an ID made in the browser can show that they are one.', 'user>app>doc', { note: { user: 'id: k7', doc: 'k7 seen, skip' } }]] },
 '21-going-global': { n: 'user1:New York@0,0 user2:London@0,2 app1:US region@2,0 app2:EU region@2,2 db1:US data@4,0 db2:EU data@4,2', s: [
   ['One region', 'London users cross the ocean for each request. About 70 ms per round trip, every time.', 'user1>app1>db1;~user2>app1', { note: { user2: 'slow' } }],
   ['Read locally', 'Copy the data to Europe. Reads are quick, and slightly old.', 'user2>app2>db2;~db1>db2'],
   ['Write where?', 'If both regions change the same record, which is right?', 'user1>app1>db1;user2>app2>db2', { hot: 'db1 db2', note: { db1: 'name = Ann', db2: 'name = Anna' } }],
   ['Give everyone a home', 'Each user\'s data belongs to one region. One writer, so no conflict.', 'user1>app1>db1;user2>app2>db2', { note: { db1: 'US users', db2: 'EU users' } }],
   ['A region falls', 'Send Europe to the US. Did you keep enough spare capacity there?', '~user2>app1>db1;user1>app1', { bad: 'app2 db2', hot: 'app1', note: { app1: '2× load' } }]] },
+'21b-apps-that-work-offline': { n: 'phone1:Phone@0,0 phone2:Laptop@0,2 db1:Local copy@1,0 db2:Local copy@1,2 app:Sync@3,1 db:Server@4,1', s: [
+  ['Your data, on your device', 'The phone reads and writes its own copy. No waiting, ever.', 'phone1>db1>phone1', { note: { db1: 'milk, eggs' } }],
+  ['Sync in the background', 'Changes travel when there is a network. Both devices agree.', '~db1>app>db;~app>db2', { note: { db2: 'milk, eggs' } }],
+  ['Into the tunnel', 'Offline, the phone adds bread. The laptop takes out the eggs.', 'phone1>db1;phone2>db2', { bad: 'app', note: { db1: '+ bread', db2: '- eggs' } }],
+  ['Last one wins', 'Keep only the newer cart, and somebody\'s change disappears.', 'db1>app;!db2>app', { hot: 'app', note: { app: 'eggs are back' } }],
+  ['Merge, and remember removals', 'A tombstone says "eggs were removed". Now both changes survive.', 'db1>app;db2>app;app>db', { note: { app: 'milk, bread' } }]] },
 '22-clever-data-structures': { n: 'user:Signups@0,1 app:App@1,1 id:Bloom filter@2,0 db:Usernames@4,1 cache:HyperLogLog@2,2', s: [
   ['Is the name taken?', 'Asking the database for every attempt is wasteful. Most names are free.', 'user>app>db', { hot: 'db' }],
   ['Ask the filter', 'A Bloom filter says "definitely not taken". No database needed.', 'user>app>id>app>user', { note: { id: 'definitely not' } }],
@@ -194,6 +253,12 @@ export const scenes = {
   ['Someone disagrees', 'Ops gives the cache a 9 while the others say 2. Ops saw it fail last month.', 'user2>doc>lock', { hot: 'lock', note: { user2: 'knows something' } }],
   ['Put a price on it', '"We can remove this risk for $20,000 a year." Now it is a choice the business can make.', 'lock>bank'],
   ['Write down why', 'Context, decision, reasons, and what gets worse. One page, kept with the code.', 'bank>doc2', { note: { doc2: 'why > how' } }]] },
+'27-doing-the-right-thing': { n: 'user:Applicant@0,1 app:Loan app@1,1 gpu:Model@3,0 doc:Old decisions@4,0 db:Personal data@3,2 lock:Limits@4,2 user2:A human@1,2', s: [
+  ['A computer decides', 'Someone asks for a loan. A model answers in a moment.', 'user>app>gpu>app>user', { note: { gpu: 'no' } }],
+  ['It learned from us', 'It was trained on old decisions, unfair ones included. It repeats them, quickly and politely.', 'doc>gpu', { hot: 'gpu', note: { doc: 'the past' } }],
+  ['A loop', 'No loan, so bills are missed, so the score drops. The model looks as if it was right.', 'gpu>app>user', { hot: 'user', note: { user: 'score falls' } }],
+  ['Let people object', 'Show the reason, and give a way to reach a human who can change it.', 'user>app>user2>app>user', { note: { user2: 'can overrule' } }],
+  ['Collect less', 'Data you never stored cannot leak. Every field needs a purpose and an end date.', 'app>db>lock', { note: { lock: 'delete in 90 days' } }]] },
 'case-00-the-method': { n: 'user:You@0,1 doc1:Requirements@1,0 id:Estimates@2,0 db:Data and API@3,0 app:Big picture@4,1 w:Deep dives@3,2 lock:What breaks?@2,2', s: [
   ['1. Ask', 'Three core features, a few targets, and what is out of scope. About 5 minutes.', 'user>doc1'],
   ['2. Estimate', 'Only the numbers that will change a decision. Finish each with "therefore".', 'doc1>id'],
@@ -204,7 +269,7 @@ export const scenes = {
 'case-01-url-shortener': { n: 'user:Visitor@0,1 lb:Edge@1,1 app:Redirect@2,1 cache:Cache@3,0 db:Links@4,1 q:Clicks@3,2 w:Counter@4,2', s: [
   ['Create a link', 'Take the next number from a pre-reserved block, scramble it, and write it in base 62.', 'user>lb>app>db', { note: { db: 'aZ3kP9x' } }],
   ['Follow it', 'Popular links sit in the cache. Answer with a redirect.', 'user>lb>app>cache>app>lb>user', { note: { app: '302' } }],
-  ['Count later', 'The click becomes an event. The visitor never waits for your statistics.', 'user>lb>app>user;~app>q>w'],
+  ['Count later', 'The click becomes an event. The visitor never waits for your statistics.', 'user>lb>app>lb>user;~app>q>w'],
   ['Cache down', '3,900 lookups a second by key. The database can cope on its own.', 'user>lb>app>db', { bad: 'cache', note: { db: '3,900/s is OK' } }]] },
 'case-02-rate-limiter': { n: 'user:Client@0,1 lb1:Gateway 1@1,0 lb2:Gateway 2@1,2 cache:Redis bucket@2,1 app:Service@4,1', s: [
   ['Take a token', 'Each request takes a token from the bucket, which refills steadily.', 'user>lb1>cache;lb1>app', { note: { cache: '7 left' } }],

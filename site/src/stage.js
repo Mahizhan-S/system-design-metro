@@ -15,11 +15,11 @@ export const parseScene = scene => {
 };
 
 /** Choose a route along the grid: short, few bends, never through another platform, and not on top of another track. */
-export function findTrack(a, b, nodes, used) {
+export function findTrack(a, b, nodes, used, cols = 5, rows = 3) {
   const A0 = [a.c, a.r], B0 = [b.c, b.r], all = [];
   if (a.c === b.c || a.r === b.r) all.push([A0, B0]); else all.push([A0, [b.c, a.r], B0], [A0, [a.c, b.r], B0]);
-  for (let v = -0.5; v <= 4.5; v++) all.push([A0, [v, a.r], [v, b.r], B0]);
-  for (let v = -0.5; v <= 2.5; v++) all.push([A0, [a.c, v], [b.c, v], B0]);
+  for (let v = -0.5; v <= cols - 0.5; v++) all.push([A0, [v, a.r], [v, b.r], B0]);
+  for (let v = -0.5; v <= rows - 0.5; v++) all.push([A0, [a.c, v], [b.c, v], B0]);
   const segs = p => p.slice(1).map((q, i) => [p[i], q]).filter(([p0, q]) => p0[0] !== q[0] || p0[1] !== q[1]);
   const between = (v, p, q) => v > Math.min(p, q) - 0.3 && v < Math.max(p, q) + 0.3;
   const cost = p => { let s = p.length * 0.15; for (const [u, v] of segs(p)) { const flat = u[1] === v[1], k = flat ? 1 : 0, j = 1 - k; s += Math.abs(u[j] - v[j]);
@@ -28,6 +28,14 @@ export function findTrack(a, b, nodes, used) {
   const best = all.map(p => [cost(p), p]).sort((x, y) => x[0] - y[0])[0][1];
   used.push(...segs(best));
   return best.filter((p, i) => !i || p[0] !== best[i - 1][0] || p[1] !== best[i - 1][1]);
+}
+
+/** When a step puts a new block between two others, the old direct track is taken away. Returns those tracks for each step. */
+export function replaced(steps) {
+  const first = {}, last = {}; return steps.map((s, k) => {
+    for (const x of [...s.routes.flatMap(r => r.stops), ...s.bad, ...s.hot, ...Object.keys(s.note)]) first[x] ??= k;
+    const out = []; for (const { stops } of s.routes) for (let i = 0; i < stops.length; i++) for (let j = i + 2; j < stops.length; j++) { const e = key(stops[i], stops[j]), mid = stops.slice(i + 1, j); if (e in last && !mid.includes(stops[i]) && !mid.includes(stops[j]) && mid.some(m => first[m] > last[e])) out.push(e); }
+    for (const { stops } of s.routes) stops.forEach((x, j) => { if (j) last[key(stops[j - 1], x)] = k; }); return out; });
 }
 
 /** Build the picture. Returns the svg and functions to choose a step and to move the trains. */
@@ -77,10 +85,11 @@ export function world(scene, { tall = false, labels = true, whole = false } = {}
     for (const [p, q, i] of sides) { h += `<polygon class="${at3(p, 0)[0] + at3(q, 0)[0] > 0 ? 'c2' : 'c1'}" points="${str([at3(p, H), at3(q, H), at3(q, 2), at3(p, 2)])}"/>`; for (const [k0, k1] of i % 2 ? [[0.16, 0.84]] : [[0.08, 0.3], [0.39, 0.61], [0.7, 0.92]]) { const a = lerp(p, q, k0), b = lerp(p, q, k1); h += `<polygon class="cw" points="${str([at3(a, H - 3), at3(b, H - 3), at3(b, H - 9), at3(a, H - 9)])}"/>`; } }
     g.innerHTML = h + `<polygon class="ct" points="${str(c.map(p => at3(p, H)))}"/>`; };
 
+  const gone = replaced(steps);
   let trains = [];
   const show = (i, upTo = i) => {
     const s = steps[i], seen = new Set(), seenE = new Set();
-    steps.slice(0, upTo + 1).forEach(q => { q.routes.forEach(r => r.stops.forEach((x, j) => { seen.add(x); if (j) seenE.add(key(r.stops[j - 1], x)); })); [...q.bad, ...q.hot, ...Object.keys(q.note)].forEach(x => seen.add(x)); });
+    steps.slice(0, upTo + 1).forEach((q, k) => { gone[k].forEach(e => seenE.delete(e)); q.routes.forEach(r => r.stops.forEach((x, j) => { seen.add(x); if (j) seenE.add(key(r.stops[j - 1], x)); })); [...q.bad, ...q.hot, ...Object.keys(q.note)].forEach(x => seen.add(x)); });
     const now = new Set([...s.routes.flatMap(r => r.stops), ...s.bad, ...s.hot, ...Object.keys(s.note)]), nowE = {}; s.routes.forEach(r => r.stops.forEach((x, j) => { if (j) { const k = key(r.stops[j - 1], x); nowE[k] = nowE[k] === 'ok' ? 'ok' : r.kind; } }));
     for (const k in edges) edges[k].g.setAttribute('class', `edge ${seenE.has(k) ? '' : 'off'} ${nowE[k] ? 'on ' + nowE[k] : ''}`);
     for (const n of list) {

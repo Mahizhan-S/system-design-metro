@@ -171,3 +171,27 @@ export function collide(what, level) {
   const open = [[A, 'Report reads account 1: $500'], [B, 'Transfer moves $100 from account 2 to account 1, and commits']];
   return level === 'rc' ? { ok: false, steps: [...open, [A, 'Report reads account 2: $400'], ['x', 'Report says $900. The truth is $1,000']], why: 'Read skew. The report saw two different moments. $100 seems to have vanished.' } : { ok: true, steps: [...open, [A, 'Report reads account 2, as it was at the start: $500'], ['x', 'Report says $1,000']], why: 'The report reads one frozen moment, however long it takes.' };
 }
+
+/** Share of pages that are slow when each of n calls is slow with chance p. Hedging asks a second copy. */
+export const slowPages = (n, p, hedge) => 1 - (1 - (hedge ? p * p : p)) ** n;
+
+/** Number events with and without Lamport's rule. Events: 'A', 'B' (local work), 'AB', 'BA' (a message). */
+export function lamport(events) {
+  const plain = { A: 0, B: 0 }, smart = { A: 0, B: 0 }, out = [];
+  for (const e of events) {
+    const a = e[0], row = { e, from: a, plain: [++plain[a]], smart: [++smart[a]] };
+    if (e.length === 2) { const b = e[1]; row.to = b; row.plain.push(++plain[b]); smart[b] = Math.max(smart[b], smart[a]) + 1; row.smart.push(smart[b]); }
+    row.broken = row.plain.length === 2 && row.plain[1] <= row.plain[0]; out.push(row);
+  }
+  return out;
+}
+
+/** Bytes a query reads. Values of 8 bytes; squeeze is how much columns shrink. */
+export const scanned = (rows, cols, used, squeeze) => ({ row: rows * cols * 8, col: rows * used * 8 / squeeze });
+
+/** Merge two offline copies of a cart. how: last (b is newer), join, crdt (remembers removals). */
+export function mergeCarts(base, a, b, how) {
+  if (how === 'last') return [...b];
+  const all = [...new Set([...base, ...a, ...b])];
+  return how === 'join' ? all.filter(x => a.includes(x) || b.includes(x)) : all.filter(x => base.includes(x) ? a.includes(x) && b.includes(x) : true);
+}

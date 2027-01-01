@@ -1,5 +1,8 @@
 // Fault finder: [symptom, [options], index of best answer, why]
 export const faults = [
+  ['Every service reports a p99 under 50 ms, yet a third of users say the home page is slow. The page makes 40 calls.', ['The users are wrong', 'Make fewer calls, and set a deadline for the optional ones', 'Average the p99s to check', 'Move to a bigger database'], 1, 'Each call is slow 1 time in 100. Across 40 calls, about a third of pages meet a slow one.'],
+  ['After a node was only slow for a minute, the cluster declared it dead and began copying its data. Now every node is slow.', ['Shorten the timeout', 'Limit automatic rebalancing and ask a person to confirm', 'Add more shards', 'Turn off replication'], 1, 'Moving data adds work to nodes that were already busy. This is a cascading failure started by the repair itself.'],
+  ['Items that people deleted from a shared list come back a day later, after an old tablet was switched on.', ['Delete them again', 'Keep tombstones long enough for every device to sync', 'Use last write wins', 'Ban tablets'], 1, 'The tablet never heard of the deletion, so its copy looks like new items. Devices away for longer than the tombstones last must start from a fresh copy.'],
   ['A meeting room was booked twice for 10:00. The code checks for an existing booking, finds none, then inserts one. Both bookings were made in the same second.', ['Check twice before inserting', 'Add a constraint so the database refuses overlapping bookings', 'Lock the existing booking rows', 'Add a cache'], 1, 'Both checks ran before either insert. There was no row to lock, so only a constraint or serializable isolation stops it.'],
   ['After a deploy to half the servers, some users lose their new phone number whenever they edit their name.', ['The database is corrupt', 'Old code drops fields it does not know when it saves', 'Replication lag', 'The load balancer is slow'], 1, 'Old servers read the record, forget the unknown field, and write it back without it. Keep unknown fields, or update only the columns you changed.'],
   ['Every day at 12:00:00 the database spikes for a few seconds, then recovers. Thousands of cached items were loaded together by a midnight job with a 12-hour lifetime.', ['Buy a bigger database', 'Add random time to each expiry', 'Shard the database', 'Turn off the cache'], 1, 'They all expire in the same second. A little randomness (jitter) spreads the refills out.'],
@@ -22,6 +25,19 @@ export const faults = [
 
 // Flashcards: [line, question, answer]
 export const cards = [
+  ['f', 'Ten servers each report a p99. How do you get the overall p99?', 'Not by averaging. Add their histograms together, then read off the percentile.'],
+  ['f', 'A page makes 100 calls, each slow 1% of the time. How many pages are slow?', 'About 63%. The slowest call decides.'],
+  ['b', 'When does a document model start to hurt?', 'When items must point at each other: many-to-many links, or facts copied into many documents.'],
+  ['d', 'What can a version vector tell you that a Lamport clock cannot?', 'That two events were concurrent, so neither knew about the other.'],
+  ['d', 'Locks, unique usernames and leader election: what do they share?', 'All need agreement (consensus). Solve one, and you can build the others.'],
+  ['d', 'Why must workflow code be deterministic?', 'After a crash it is replayed from the top. A different path would not match the saved history.'],
+  ['d', 'Safety or liveness: "no seat is sold twice"?', 'Safety: nothing bad ever happens. Liveness: something good happens in the end.'],
+  ['a', 'Why do column stores suit analytics?', 'They read only the columns asked for, and similar neighbours compress well.'],
+  ['a', 'What does separating compute from storage give you?', 'Each grows alone, and a compute machine can be replaced or switched off without moving data.'],
+  ['a', 'How do you know that a data store is derived?', 'You could delete it and build it again from the source.'],
+  ['a', 'Timeliness or integrity: which one must never break?', 'Integrity. Late data heals by itself. Lost or doubled data does not.'],
+  ['a', 'Merging two offline carts: why does a removed item return?', 'The removal left no trace. Keep a tombstone.'],
+  ['r', 'You delete the "gender" column. Is the model now fair?', 'Not by that alone. Other columns can stand in for it, so measure results per group.'],
   ['b', 'What is write skew?', 'Two transactions check the same rule, change different rows, and together break the rule. Only serializable isolation prevents it in general.'],
   ['b', 'Backward or forward compatibility: old code reads new data?', 'Forward. Old code must ignore fields it does not know.'],
   ['b', 'Why never reuse a Protocol Buffers field number?', 'Old data still uses it with the old meaning, so it is read wrongly, with no error.'],

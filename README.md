@@ -2,8 +2,9 @@
 
 A free, playful course in system design, from complete beginner to architect. Each lesson has an animated diagram you step through, and many have a simulator to break.
 
-- **50 lessons** on six lines: foundations, building blocks, distributed systems, advanced, architect, case studies
-- **15 simulators**, such as a hash ring, a Raft election and a retry storm
+- **60 lessons** on six lines: foundations, building blocks, distributed systems, advanced, architect, case studies
+- A **simple everyday example** at the top of every lesson, and a **short course** of twelve stations
+- **21 simulators**, such as a hash ring, a Raft election and a retry storm
 - **Launch week**, a game about keeping a site alive
 - **Fault finder** and **flashcards** with spaced repetition
 - No backend, accounts or tracking. Progress stays in your browser
@@ -35,6 +36,7 @@ npm run serve     # then open http://localhost:4173
 | To change | Edit |
 |---|---|
 | Lesson text | `content/**/*.md` |
+| Simple examples and the short course | `content/examples.mjs` |
 | Animated diagrams | `site/src/scenes.js` (the format is explained at the top) |
 | Simulators | `site/src/sims.js`, with the logic in `site/src/core.js` |
 | Game balance | `SHOP` and `DAYS` in `site/src/core.js` |
@@ -47,6 +49,6 @@ A new Markdown file in `content/` becomes a new station. It also needs a scene, 
 
 ## Sources
 
-Each lesson links to its sources. The Architect line draws on ideas from *Fundamentals of Software Architecture*, 2nd edition, by Mark Richards and Neal Ford (O'Reilly), explained in original words. Three lessons on transactions, data formats and distributed faults draw on *Designing Data-Intensive Applications* by Martin Kleppmann (O'Reilly), also in original words. Two case studies and several additions were inspired by NeetCode's system design courses, also in original words.
+Each lesson links to its sources. The Architect line draws on ideas from *Fundamentals of Software Architecture*, 2nd edition, by Mark Richards and Neal Ford (O'Reilly), explained in original words. Many data lessons draw on *Designing Data-Intensive Applications* by Martin Kleppmann (O'Reilly), also in original words. Two case studies and several additions were inspired by NeetCode's system design courses, also in original words.
 
 Do not add the books or the videos, or text, transcripts, figures or frames from them, to this repository.

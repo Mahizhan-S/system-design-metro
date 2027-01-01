@@ -31,6 +31,20 @@ An asynchronous follower is behind, usually by milliseconds and sometimes by min
 | Time going backwards | Refreshing shows new data, then old | Keep each user on one replica |
 | Effect before cause | You see the answer before the question | Keep related writes in one partition |
 
+### What travels to the followers
+
+| The leader sends | Good | Careful |
+|---|---|---|
+| The SQL statements | Small | `NOW()` and `RAND()` give different answers on each copy |
+| The storage engine's own log | Exact | Leader and follower usually need the same major version |
+| Changed rows (a **logical** log) | Versions may differ, so you can upgrade without stopping | A large update sends many rows |
+
+Other systems can read the logical log too. That is how [change data capture](../4-advanced/20-batch-and-streams.md) works.
+
+### Adding a follower without stopping
+
+Take a snapshot and note its exact position in the log. Copy it to the new machine. Then ask the leader for everything after that position, until it has caught up. Restoring a broken follower works the same way.
+
 ### Failover
 
 1. Detect that the leader is dead, usually by timeout. "Dead" and "slow" look the same.

@@ -86,4 +86,4 @@ Invite senior developers, not only architects.
 
 </details>
 
-**Next:** [The design method](../5-case-studies/00-the-method.md)
+**Next:** [Doing the right thing](27-doing-the-right-thing.md)

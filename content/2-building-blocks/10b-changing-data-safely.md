@@ -49,6 +49,17 @@ message User {
 2. **Through an API.** Servers update first, and clients whenever they please.
 3. **Through a queue.** Messages wait. A consumer may read one written by last week's code.
 
+## A remote call is not a function call
+
+Some tools make calling another service look like calling a function. It is not one:
+
+- It may **time out**, and then you do not know whether it happened.
+- Trying again may do it twice.
+- It is thousands of times slower, and its speed varies.
+- Both sides may run different versions, in different languages.
+
+So let the difference show in your code: a timeout, a retry rule and a clear failure path. And do not pass huge objects as if they were free.
+
 ## Changing a live database: expand, then contract
 
 Renaming a column in one step breaks every server still running the old code. So:
@@ -77,3 +88,5 @@ Slow, dull, and possible to stop or undo until the last step.
 </details>
 
 **Go deeper:** [Protocol Buffers: updating a message type](https://protobuf.dev/programming-guides/proto3/#updating) (free), and the chapter on encoding and evolution in Martin Kleppmann's *Designing Data-Intensive Applications*, which shaped this lesson.
+
+**Next:** [11. Replication](../3-distributed-systems/11-replication.md)

@@ -80,6 +80,22 @@ This is the most important decision, and very hard to change. You want:
 
 Whatever you choose, some other query will need every shard. Sharding orders by customer makes "orders for this seller" hard. Keep a second copy organised by seller, updated through events.
 
+## Many customers, one system
+
+Software for businesses has a natural shard key: the customer, or **tenant**.
+
+| Design | Good | Careful |
+|---|---|---|
+| All tenants in shared tables | Cheap, simple | One forgotten `WHERE tenant_id` leaks data. One busy tenant slows all |
+| A schema or database for each | Strong separation. Easy to restore, move or delete one customer | Thousands of small databases to upgrade |
+| Mixed: small ones share, giants stay alone | Fits most real customer lists | You need a way to move a tenant as it grows |
+
+It also limits damage: a bad change tried on one shard hurts only the tenants there. And it helps with the law, since one customer's data can stay in one country.
+
+## Should shards move by themselves?
+
+Automatic moving is pleasant until a shard is merely slow. The system thinks it is dead, and starts copying its data to the others, who were busy too. Now they are all slow. Many teams let the system **suggest** a move and have a person press the button.
+
 ## Hot spots
 
 A good hash does not help if **one key** is hot, such as a celebrity.
@@ -119,4 +135,4 @@ The double write must handle partial failure. Driving the copy from the database
 
 </details>
 
-**Next:** [13. Consistency and consensus](13-consistency-and-consensus.md)
+**Next:** [What can go wrong, will](12b-what-can-go-wrong.md)

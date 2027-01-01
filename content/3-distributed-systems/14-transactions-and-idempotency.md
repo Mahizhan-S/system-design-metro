@@ -114,4 +114,4 @@ Even good designs drift. Regularly compare systems (your ledger against the paym
 
 </details>
 
-**Next:** [15. Reliability](15-reliability.md)
+**Next:** [Workflows that survive a crash](14b-workflows-that-survive.md)

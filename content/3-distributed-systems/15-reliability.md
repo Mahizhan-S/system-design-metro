@@ -4,6 +4,18 @@
 
 At scale, something is always broken. Reliability means that a broken part does not become a broken system.
 
+## Faults are normal, failures are not
+
+A **fault** is one part misbehaving. A **failure** is the user not getting what they came for. You cannot prevent faults, so design so that they do not become failures.
+
+| Fault | How it arrives | What helps |
+|---|---|---|
+| Hardware | One at a time, mostly at random | Spare copies |
+| Software | **Everywhere at once**, as all copies run the same bug | Gradual rollout, isolation, restarts |
+| People | During changes, usually configuration | Easy undo, safe places to practise, good previews |
+
+Spare copies do nothing for the second row. And "human error" is a poor ending to an investigation. Ask why the system made the mistake easy.
+
 ## How small failures become outages
 
 ```text

@@ -140,4 +140,4 @@ Example: "I would choose to serve follower counts from a cache over counting in 
 
 </details>
 
-**Next:** [02. Networking and the web](02-networking-and-the-web.md)
+**Next:** [Inside one computer](01b-inside-one-computer.md)

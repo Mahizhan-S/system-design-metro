@@ -87,4 +87,4 @@ Documents are spread over shards, so a query goes to **all** of them and results
 
 </details>
 
-**Next:** [11. Replication](../3-distributed-systems/11-replication.md)
+**Next:** [Changing data without breaking it](10b-changing-data-safely.md)

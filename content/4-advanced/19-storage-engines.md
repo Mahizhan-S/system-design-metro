@@ -43,6 +43,19 @@ Used by RocksDB, Cassandra, ScyllaDB and, in origin, [Bigtable](https://research
 
 Three costs trade against one another: **write amplification** (bytes written to disk per byte you wrote), **read amplification** and **space amplification**. Improving one usually worsens another.
 
+## More ways to find things
+
+| Index | Good for | Note |
+|---|---|---|
+| Hash table | One exact key | No ranges. Keys usually live in memory |
+| Clustered | Ranges of the main key | The row lives **inside** the index. Other indexes take a second step |
+| Covering | One frequent query | Holds extra columns, so the table is not touched |
+| Spatial (R-tree) | "Shops inside this map square" | A normal index narrows one direction only. See [Maps](../5-case-studies/18-maps.md) |
+| Inverted | Words in text | See [Files and search](../2-building-blocks/10-files-and-search.md) |
+| Vector (HNSW, IVF) | "Things like this" | Approximate: it trades a little accuracy for much speed. See [AI systems](23-ai-systems.md) |
+
+**Why are in-memory databases fast?** Not mainly because they avoid reading the disk, since a normal database caches its busy pages in memory anyway. They save the work of turning data into a disk layout, and can offer shapes that are awkward on disk, such as Redis's sorted sets.
+
 ## Row and column layouts
 
 ```text
@@ -50,7 +63,7 @@ Rows:    [1, Ana, 30] [2, Bo, 25] [3, Cy, 41]      fetch one person: one read
 Columns: [1, 2, 3] [Ana, Bo, Cy] [30, 25, 41]     average age: read one column
 ```
 
-Columns hold similar values, so they compress well, and CPUs can process them in batches. Parquet is the common file format for this.
+Columns hold similar values, so they compress well, and CPUs can process them in batches. Parquet is the common file format for this. [Storing data for big questions](19b-storing-data-for-analysis.md) continues from here.
 
 ## Check yourself
 
@@ -66,4 +79,4 @@ Columns hold similar values, so they compress well, and CPUs can process them in
 
 </details>
 
-**Next:** [20. Batch and stream processing](20-batch-and-streams.md)
+**Next:** [Storing data for big questions](19b-storing-data-for-analysis.md)
