@@ -70,3 +70,9 @@ test('game: doing nothing loses, thinking wins, and it is not trivial', () => {
   console.log(`greedy happy ${g.happy}, served ${g.log.map(x => Math.round(x.served * 100))}, idle lasted ${idle.day} days, random play wins ${wins}/200`);
   assert.ok(wins < 100);
 });
+
+test('clocks and isolation levels', () => {
+  assert.equal(c.lastWriteWins(30, 80).winner, 'B'); assert.equal(c.lastWriteWins(100, 80).winner, 'A');
+  const ok = w => ['rc', 'si', 'ser'].map(l => c.collide(w, l).ok);
+  assert.deepEqual(ok('stock'), [false, true, true]); assert.deepEqual(ok('rota'), [false, false, true]); assert.deepEqual(ok('report'), [false, true, true]);
+});

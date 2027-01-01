@@ -1,5 +1,6 @@
 import { scenes } from './scenes.js';
 import { sims } from './sims.js';
+import { world } from './stage.js';
 import { faults, cards } from './play-data.js';
 import { SHOP, DAYS, newGame, buy, play, runDay } from './core.js';
 
@@ -28,60 +29,53 @@ if ($('.map')) {
 }
 
 // ---------- animated diagrams ----------
-const ICON = {
-  user: 'M12 4a4 4 0 1 0 .01 0M4 21c0-5 4-7 8-7s8 2 8 7', app: 'M4 4h16v7H4zM4 13h16v7H4zM8 7.5h.01M8 16.5h.01M12 7.5h5M12 16.5h5',
-  db: 'M4 6c0-4 16-4 16 0v12c0 4-16 4-16 0zM4 6c0 4 16 4 16 0M4 12c0 4 16 4 16 0', cache: 'M13 2 5 14h6l-1 8 9-12h-6z',
-  lb: 'M3 12h6l8-7M9 12h12M9 12l8 7M17 5h4M17 19h4', q: 'M3 7h4v10H3zM10 7h4v10h-4zM17 7h4v10h-4z', w: 'M12 8a4 4 0 1 0 .01 0M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3',
-  cdn: 'M12 3a9 9 0 1 0 .01 0M3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18', st: 'M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10', se: 'M10 4a6 6 0 1 0 .01 0M15 15l6 6',
-  gpu: 'M6 6h12v12H6zM10 10h4v4h-4zM9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4', lock: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4M12 15v2', doc: 'M5 3h9l5 5v13H5zM14 3v5h5M8 13h8M8 17h5',
-  car: 'M3 16v-4l3-6h12l3 6v4zM3 12h18M7 16v3M17 16v3', bank: 'M3 9l9-6 9 6zM5 9v9M10 9v9M14 9v9M19 9v9M3 21h18', phone: 'M7 2h10v20H7zM11 18h2', dns: 'M4 4h10l6 8-6 8H4zM8 9h5M8 14h5', id: 'M9 4 7 20M17 4l-2 16M4 9h16M3 15h16', clock: 'M12 3a9 9 0 1 0 .01 0M12 7v5l4 2', net: 'M12 3a9 9 0 1 0 .01 0M3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18',
-};
+const svgIcon = d => { const s = S('svg', { viewBox: '0 0 24 24', class: 'ico', 'aria-hidden': 'true' }); s.append(S('path', { d })); return s; };
+const PAUSE = 'M8 5v14M16 5v14', PLAY = 'M7 4l13 8-13 8z', AGAIN = 'M4 12a8 8 0 1 0 2.500-5.800M4 3v5h5';
+const KIND = { ok: 'Request', slow: 'In the background', fail: 'Fails' };
 function stage(el, scene) {
-  const tall = innerWidth <= 600, nodes = {}; for (const part of scene.n.split(/ (?=[a-z]+\d*:)/)) { const [, id, label, x, y] = part.match(/^([a-z]+\d*):(.*)@(\d),(\d)$/); nodes[id] = { id, label, x: tall ? 95 + y * 185 : 110 + x * 195, y: tall ? 88 + x * 168 : 92 + y * 172, kind: ICON[id.replace(/\d+$/, '')] ?? ICON.app }; }
-  const steps = scene.s.map(([t, x, r, o = {}]) => ({ t, x, routes: (r || '').split(';').filter(Boolean).map(s => ({ kind: s[0] === '!' ? 'fail' : s[0] === '~' ? 'slow' : 'ok', stops: s.replace(/^[!~]/, '').split('>') })), bad: (o.bad ?? '').split(' ').filter(Boolean), hot: (o.hot ?? '').split(' ').filter(Boolean), note: o.note ?? {} }));
-  const W = tall ? 560 : 1000, T = tall ? Math.max(...Object.values(nodes).map(n => n.y)) + 90 : 540;
-  const key = (a, b) => [a, b].sort().join('|'), edges = {};
-  /** A metro-style track: straight, then 45 degrees, arching over any station in the way. */
-  const track = (a, b) => { const A = nodes[a], B = nodes[b], dx = B.x - A.x, dy = B.y - A.y, blocked = Object.values(nodes).some(n => n !== A && n !== B && Math.abs(dx * (n.y - A.y) - dy * (n.x - A.x)) < 1500 && (n.x - A.x) * (n.x - B.x) + (n.y - A.y) * (n.y - B.y) < 0);
-    if (blocked && !dy) { const u = A.y > T * 0.55 ? 70 : -70; return `M${A.x} ${A.y}l${Math.sign(dx) * 70} ${u}H${B.x - Math.sign(dx) * 70}L${B.x} ${B.y}`; }
-    if (blocked && !dx) { const u = A.x > W * 0.7 ? -75 : 75; return `M${A.x} ${A.y}l${u} ${Math.sign(dy) * 75}V${B.y - Math.sign(dy) * 75}L${B.x} ${B.y}`; }
-    if (!dx || !dy) return `M${A.x} ${A.y}L${B.x} ${B.y}`; const m = Math.min(Math.abs(dx), Math.abs(dy)), sx = Math.sign(dx), sy = Math.sign(dy);
-    return Math.abs(dx) >= m && Math.abs(dx) > Math.abs(dy) ? `M${A.x} ${A.y}H${B.x - sx * m}L${B.x} ${B.y}` : `M${A.x} ${A.y}V${B.y - sy * m}L${B.x} ${B.y}`; };
-  const svg = S('svg', { viewBox: `0 0 ${W} ${T}`, role: 'img' }), gT = S('g'), gM = S('g'), gN = S('g'); svg.append(gT, gM, gN);
-  for (const s of steps) for (const r of s.routes) for (let i = 1; i < r.stops.length; i++) { const a = r.stops[i - 1], b = r.stops[i], k = key(a, b); if (!edges[k]) { const [p, q] = k.split('|'), path = S('path', { d: track(p, q), class: 'rail' }); gT.append(path); edges[k] = { path, from: p }; } }
-  for (const n of Object.values(nodes)) { n.g = S('g', { class: 'node', transform: `translate(${n.x},${n.y})` }, S('circle', { r: 37 }), S('path', { d: n.kind, transform: 'translate(-18,-18) scale(1.5)' })); const t = S('text', { y: 64 }); t.textContent = n.label; n.badge = S('g', { class: 'note' }); n.g.append(t, n.badge); gN.append(n.g); }
-  const num = H('p', { className: 'count' }), h = H('h2'), p = H('p', { className: 'txt' }), back = H('button', { type: 'button', className: 'btn ghost', textContent: 'Back' }), next = H('button', { type: 'button', className: 'btn' }), pause = H('button', { type: 'button', className: 'btn ghost', textContent: 'Pause' });
-  const dots = H('ol', { className: 'dots' }, ...steps.map((s, i) => { const b = H('button', { type: 'button', title: s.t, onclick: () => show(i) }); b.setAttribute('aria-label', `Step ${i + 1}: ${s.t}`); return H('li', {}, b); }));
-  const panel = H('div', { className: 'panel' }, num, h, p, H('div', { className: 'row' }, back, next, pause), dots); panel.setAttribute('aria-live', 'polite');
-  const canvas = H('div', { className: 'canvas', tabIndex: 0 }, svg); el.append(canvas, panel);
-  let at = 0, trains = [], t0 = 0, paused = false, visible = true;
+  const w = world(scene, { tall: innerWidth <= 600 }), { steps, nodes } = w;
+  const num = H('p', { className: 'count' }), h = H('h2'), p = H('p', { className: 'txt' }), trip = H('ul', { className: 'trip' }), nextName = H('span');
+  const back = H('button', { type: 'button', className: 'btn ghost', textContent: 'Back' }), next = H('button', { type: 'button', className: 'btn next' }, H('b', { textContent: 'Next' }), nextName);
+  const tool = (label, d) => { const b = H('button', { type: 'button' }, svgIcon(d)); b.setAttribute('aria-label', label); b.title = label; return b; }, again = tool('Replay this step', AGAIN), pause = tool('Pause', PAUSE);
+  const dots = H('ol', { className: 'dots' }, ...steps.map((s, i) => { const b = H('button', { type: 'button', onclick: () => show(i) }, H('i', { textContent: i + 1 }), H('span', { textContent: s.t })); b.setAttribute('aria-label', `Step ${i + 1}: ${s.t}`); return H('li', {}, b); }));
+  const words = H('div', { className: 'words' }, num, h, p, trip); words.setAttribute('aria-live', 'polite');
+  const used = Object.keys(KIND).filter(k => steps.some(s => s.routes.some(r => r.kind === k)));
+  const canvas = H('div', { className: 'canvas' }, H('div', { className: 'ctools' }, again, pause), w.svg, H('ul', { className: 'key' }, ...used.map(k => H('li', { className: k, textContent: KIND[k] }))));
+  el.append(canvas, H('div', { className: 'panel' }, words, H('div', { className: 'row' }, back, next)), dots);
+  let at = 0, t0 = 0, held = 0, paused = false, visible = true;
   function show(i) {
-    at = Math.max(0, Math.min(steps.length - 1, i)); const s = steps[at], seen = new Set(), seenE = new Set();
-    steps.slice(0, at + 1).forEach(q => { q.routes.forEach(r => r.stops.forEach((x, j) => { seen.add(x); if (j) seenE.add(key(r.stops[j - 1], x)); })); [...q.bad, ...q.hot, ...Object.keys(q.note)].forEach(x => seen.add(x)); });
-    const now = new Set([...s.routes.flatMap(r => r.stops), ...s.bad, ...s.hot, ...Object.keys(s.note)]), nowE = {}; s.routes.forEach(r => r.stops.forEach((x, j) => { if (j) { const k = key(r.stops[j - 1], x); nowE[k] = nowE[k] === 'ok' ? 'ok' : r.kind; } }));
-    for (const k in edges) edges[k].path.setAttribute('class', `rail ${seenE.has(k) ? '' : 'off'} ${nowE[k] ? 'on ' + nowE[k] : ''}`);
-    for (const n of Object.values(nodes)) { n.g.setAttribute('class', `node ${seen.has(n.id) ? '' : 'off'} ${now.has(n.id) ? 'on' : ''} ${s.bad.includes(n.id) ? 'bad' : ''} ${s.hot.includes(n.id) ? 'hot' : ''}`); n.badge.replaceChildren(); const txt = s.note[n.id]; if (txt) { const w = txt.length * 11.5 + 26, x = Math.max(8 - n.x, Math.min(-w / 2, W - 8 - n.x - w)), t = S('text', { x: x + w / 2, y: -52 }); t.textContent = txt; n.badge.append(S('rect', { x, y: -73, width: w, height: 31, rx: 6 }), t); } }
-    num.textContent = `Step ${at + 1} of ${steps.length}`; h.textContent = s.t; p.textContent = s.x; svg.setAttribute('aria-label', `${s.t}. ${s.x}`);
-    back.disabled = !at; next.textContent = at === steps.length - 1 ? 'Start again' : 'Next'; $$('button', dots).forEach((b, j) => { b.classList.toggle('past', j < at); j === at ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'); });
-    gM.replaceChildren(); t0 = performance.now();
-    trains = s.routes.map(r => { const legs = r.stops.slice(1).map((b, j) => { const a = r.stops[j], e = edges[key(a, b)]; return { path: e.path, rev: e.from !== a, len: e.path.getTotalLength() }; }); const g = S('g', { class: `car ${r.kind}` }, S('rect', { x: -17, y: -10, width: 34, height: 20, rx: 6 }), S('path', { d: 'M-10-4h6v6h-6zM-1-4h6v6h-6z' })); gM.append(g); return { g, legs, total: legs.reduce((a, l) => a + l.len, 0), kind: r.kind }; });
-    place(calm ? 900 : 0);
+    at = Math.max(0, Math.min(steps.length - 1, i)); const s = steps[at]; w.show(at);
+    num.textContent = `Step ${at + 1} of ${steps.length}`; h.textContent = s.t; p.textContent = s.x; w.svg.setAttribute('aria-label', `${s.t}. ${s.x}`);
+    trip.replaceChildren(...s.routes.map(r => H('li', { className: r.kind }, ...r.stops.map(x => H('span', { textContent: nodes[x].label })))));
+    back.disabled = !at; $('b', next).textContent = at === steps.length - 1 ? 'Start again' : 'Next'; nextName.textContent = steps[at + 1]?.t ?? '';
+    $$('button', dots).forEach((b, j) => { b.classList.toggle('past', j < at); j === at ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'); });
+    t0 = performance.now(); held = 0; w.place(calm ? 900 : 0);
   }
-  function place(ms) {
-    for (const tr of trains) {
-      const speed = tr.kind === 'slow' ? 0.15 : 0.3, stop = tr.kind === 'fail' ? tr.total - tr.legs.at(-1).len * 0.45 : tr.total, span = stop / speed, t = ms % (span + 700); let d = Math.min(stop, t * speed); const end = t > span;
-      let i = 0; while (i < tr.legs.length - 1 && d > tr.legs[i].len) d -= tr.legs[i++].len;
-      const l = tr.legs[i], at = x => l.path.getPointAtLength(l.rev ? l.len - x : x), a = at(Math.max(0, d - 2)), b = at(Math.min(l.len, d + 2)), q = at(d); let ang = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI; if (ang > 90 || ang < -90) ang += 180;
-      tr.g.setAttribute('transform', `translate(${q.x},${q.y}) rotate(${ang})`); tr.g.classList.toggle('boom', end && tr.kind === 'fail'); tr.g.style.opacity = end && tr.kind !== 'fail' ? 0 : 1;
-    }
-  }
-  back.onclick = () => show(at - 1); next.onclick = () => show(at === steps.length - 1 ? 0 : at + 1);
-  let held = 0; pause.onclick = () => { paused = !paused; if (paused) held = performance.now() - t0; else t0 = performance.now() - held; pause.textContent = paused ? 'Play' : 'Pause'; };
+  back.onclick = () => show(at - 1); next.onclick = () => show(at === steps.length - 1 ? 0 : at + 1); again.onclick = () => { if (paused) pause.click(); show(at); };
+  pause.onclick = () => { paused = !paused; if (paused) held = performance.now() - t0; else t0 = performance.now() - held; pause.replaceChildren(svgIcon(paused ? PLAY : PAUSE)); pause.title = paused ? 'Play' : 'Pause'; pause.setAttribute('aria-label', pause.title); };
   document.addEventListener('keydown', e => { if (!visible || e.metaKey || e.ctrlKey || e.altKey || $('#search').open || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return; if (e.key === 'ArrowRight' && at < steps.length - 1) show(at + 1); if (e.key === 'ArrowLeft') show(at - 1); });
   new IntersectionObserver(e => { visible = e[0].isIntersecting; }).observe(el);
-  show(0); if (calm) pause.remove(); else { const f = now => { if (visible && !paused) place(Math.max(0, now - t0)); requestAnimationFrame(f); }; requestAnimationFrame(f); }
+  show(0); if (calm) { pause.remove(); again.remove(); } else { const f = now => { if (visible && !paused) w.place(Math.max(0, now - t0)); requestAnimationFrame(f); }; requestAnimationFrame(f); }
 }
 for (const el of $$('[data-scene]')) stage(el, scenes[el.dataset.scene]);
+
+// The home page shows one busy system, with a button to stop it.
+if ($('#city')) {
+  const el = $('#city'), w = world({ n: 'user:Visitors@0,1 cdn:CDN@1,0 lb:Load balancer@1,1 q:Queue@1,2 app:App server@2,1 cache:Cache@3,0 db:Database@3,1 w:Worker@2,2 st:File storage@3,2', s: [['A busy system', 'Requests travel from visitors to servers, caches, queues and databases', 'user>lb>app>db>app;app>cache>app;user>cdn>user;~lb>q>w>st']] }, { whole: true });
+  w.svg.setAttribute('aria-label', 'A model railway of a web system: trains carry requests between visitors, servers, a cache, a queue and a database.'); el.prepend(w.svg); w.show(0); w.place(1500);
+  const b = $('button', el); let on = !calm, seen = true, ms = 1500, last = 0; const label = () => { b.replaceChildren(svgIcon(on ? PAUSE : PLAY)); b.setAttribute('aria-label', on ? 'Stop the trains' : 'Start the trains'); }; label(); b.onclick = () => { on = !on; label(); };
+  new IntersectionObserver(e => { seen = e[0].isIntersecting; }).observe(el);
+  const f = now => { if (on && seen) { ms += Math.min(50, now - last); w.place(ms); } last = now; requestAnimationFrame(f); }; requestAnimationFrame(f);
+}
+
+// ---------- course menu ----------
+const side = $('.side'), mb = $('#menu');
+if (side) {
+  const here = $('[aria-current]', side); if (here) side.scrollTop = here.offsetTop - side.clientHeight / 2;
+  for (const d of $$('details', side)) $('em', d).textContent = `${$$('.visited', d).length}/${$$('a', d).length}`;
+  const set = o => { document.body.classList.toggle('menu', o); mb.setAttribute('aria-expanded', o); if (o) (here ?? $('summary', side)).focus(); };
+  mb.onclick = () => set(!document.body.classList.contains('menu')); document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('menu')) { set(false); mb.focus(); } }); $('.veil').onclick = () => set(false);
+}
 
 // ---------- simulators ----------
 for (const el of $$('[data-sim]')) { const s = sims[el.dataset.sim]; el.append(H('h2', { textContent: s.title }), H('p', { className: 'hint', textContent: s.hint })); const box = H('div', { className: 'box' }); el.append(box); s.mount(box); if (el.dataset.lesson) el.append(H('a', { className: 'more', href: el.dataset.lesson + '.html', textContent: 'Read the lesson' })); }

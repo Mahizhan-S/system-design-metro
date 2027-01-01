@@ -6,7 +6,7 @@ Based on about 7 hours a week. Halve or double the pace as you like, but keep th
 |---|---|---|
 | 1 to 2 | Part 1 | Every estimate by hand. Lab 1 |
 | 3 to 5 | Part 2 | Labs 2, 3 and 4. Play with the cache and queue simulators |
-| 6 to 9 | Part 3 | Labs 5 and 6. Start DDIA if you bought it. Kleppmann's lectures |
+| 6 to 9 | Part 3 | Labs 5 and 6. Start DDIA if you have it, with [this chapter guide](read-alongside.md). Kleppmann's lectures |
 | 10 to 12 | Part 4 and the Architect line | Lab 8. Papers 1 to 4 |
 | 13 to 18 | The method, then 3 cases a week | 30 minutes alone **before** reading each |
 | 19 onward | Papers 5 to 12 | One lab from Level 3. Mock interviews |
@@ -23,7 +23,7 @@ Prefer videos? [Watch alongside](watch-alongside.md) shows which one fits each s
 
 ## If you have only 4 weeks before an interview
 
-- **Week 1:** chapters 03, 05, 07, 09 and 12.
+- **Week 1:** chapters 03, 05, 07, 09 and 12, and [When transactions collide](../2-building-blocks/05b-when-transactions-collide.md).
 - **Week 2:** chapters 11, 13, 14 and 15, then the method.
 - **Week 3:** URL shortener, rate limiter, news feed, chat, ticket booking.
 - **Week 4:** payments, ride hailing, video, and at least 4 spoken mock interviews.

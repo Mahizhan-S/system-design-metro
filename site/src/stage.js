@@ -1,0 +1,103 @@
+// The animated isometric diagram at the top of each lesson. Scene data is in scenes.js.
+import { A, B, P, art, platform, tree } from './art.js';
+
+const NS = 'http://www.w3.org/2000/svg';
+const S = (t, a = {}, ...k) => { const e = document.createElementNS(NS, t); for (const i in a) e.setAttribute(i, a[i]); e.append(...k); return e; };
+const raw = (html, a = {}) => { const g = S('g', a); g.innerHTML = html; return g; };
+const key = (a, b) => [a, b].sort().join('|');
+const CELL = 181;
+
+export const parseScene = scene => {
+  const nodes = {};
+  for (const part of scene.n.split(/ (?=[a-z]+\d*:)/)) { const [, id, label, c, r] = part.match(/^([a-z]+\d*):(.*)@(\d),(\d)$/); nodes[id] = { id, label, c: +c, r: +r }; }
+  const steps = scene.s.map(([t, x, r, o = {}]) => ({ t, x, routes: (r || '').split(';').filter(Boolean).map(s => ({ kind: s[0] === '!' ? 'fail' : s[0] === '~' ? 'slow' : 'ok', stops: s.replace(/^[!~]/, '').split('>') })), bad: (o.bad ?? '').split(' ').filter(Boolean), hot: (o.hot ?? '').split(' ').filter(Boolean), note: o.note ?? {} }));
+  return { nodes, steps };
+};
+
+/** Choose a route along the grid: short, few bends, never through another platform, and not on top of another track. */
+export function findTrack(a, b, nodes, used) {
+  const A0 = [a.c, a.r], B0 = [b.c, b.r], all = [];
+  if (a.c === b.c || a.r === b.r) all.push([A0, B0]); else all.push([A0, [b.c, a.r], B0], [A0, [a.c, b.r], B0]);
+  for (let v = -0.5; v <= 4.5; v++) all.push([A0, [v, a.r], [v, b.r], B0]);
+  for (let v = -0.5; v <= 2.5; v++) all.push([A0, [a.c, v], [b.c, v], B0]);
+  const segs = p => p.slice(1).map((q, i) => [p[i], q]).filter(([p0, q]) => p0[0] !== q[0] || p0[1] !== q[1]);
+  const between = (v, p, q) => v > Math.min(p, q) - 0.3 && v < Math.max(p, q) + 0.3;
+  const cost = p => { let s = p.length * 0.15; for (const [u, v] of segs(p)) { const flat = u[1] === v[1], k = flat ? 1 : 0, j = 1 - k; s += Math.abs(u[j] - v[j]);
+    for (const n of nodes) if (n !== a && n !== b) { const q = [n.c, n.r]; if (Math.abs(q[k] - u[k]) < 0.3 && between(q[j], u[j], v[j])) s += 20; }
+    for (const [x, y] of used) if ((x[1] === y[1]) === flat && x[k] === u[k]) { const o = Math.min(Math.max(u[j], v[j]), Math.max(x[j], y[j])) - Math.max(Math.min(u[j], v[j]), Math.min(x[j], y[j])); if (o > 0) s += o * 1.6; } } return s; };
+  const best = all.map(p => [cost(p), p]).sort((x, y) => x[0] - y[0])[0][1];
+  used.push(...segs(best));
+  return best.filter((p, i) => !i || p[0] !== best[i - 1][0] || p[1] !== best[i - 1][1]);
+}
+
+/** Build the picture. Returns the svg and functions to choose a step and to move the trains. */
+export function world(scene, { tall = false, labels = true, whole = false } = {}) {
+  const { nodes, steps } = parseScene(scene), list = Object.values(nodes), used = [], edges = {};
+  // Close up empty rows and columns, so that the picture fills its frame.
+  for (const k of ['c', 'r']) { const v = [...new Set(list.map(n => n[k]))].sort(); for (const n of list) n[k] = v.indexOf(n[k]); }
+  const F = tall ? 20 : 21, EM = F * 0.56;
+  const at = tall ? (c, r) => [100 + r * 190, 110 + c * 180] : (c, r) => P(c * CELL, r * CELL);
+  for (const n of list) [n.x, n.y] = at(n.c, n.r);
+  const cs = list.map(n => n.c), rs = list.map(n => n.r), c0 = Math.min(...cs), c1 = Math.max(...cs), r0 = Math.min(...rs), r1 = Math.max(...rs), M = whole ? 0.52 : 0.85;
+  let X0, Y0, W, T;
+  if (tall) { X0 = 0; W = 580; Y0 = Math.min(...list.map(n => n.y)) - 110; T = Math.max(...list.map(n => n.y)) + 92 - Y0; }
+  else { const half = n => Math.max(104, labels ? n.label.length * EM / 2 + 24 : 0), x0 = Math.min(...list.map(n => n.x - half(n))), x1 = Math.max(...list.map(n => n.x + half(n))), y0 = Math.min(...list.map(n => n.y)) - 124, y1 = Math.max(...list.map(n => n.y)) + 96; W = Math.max(820, x1 - x0); X0 = (x0 + x1 - W) / 2; T = Math.max(540, y1 - y0); Y0 = (y0 + y1 - T) / 2; if (whole) { const q = [at(c0 - M, r1 + M), at(c1 + M, r0 - M), at(c0 - M, r0 - M), at(c1 + M, r1 + M)]; X0 = q[0][0] - 4; W = q[1][0] - X0 + 4; Y0 = Math.min(q[2][1], y0 + 10); T = q[3][1] + 26 - Y0; } }
+  const svg = S('svg', { viewBox: [X0, Y0, W, T].map(Math.round).join(' '), role: 'img' }), gB = S('g', { class: 'board' }), gT = S('g'), gM = S('g'), gN = S('g'), gL = S('g');
+  svg.append(gB, gT, gM, gN, gL);
+
+  // Floor: a slab with a grid, like a model railway board.
+  if (!tall) {
+    const q = [[c0 - M, r0 - M], [c1 + M, r0 - M], [c1 + M, r1 + M], [c0 - M, r1 + M]].map(p => at(...p)), s = (a, d = 0) => a.map(([x, y]) => `${x},${y + d}`).join(' ');
+    gB.append(S('polygon', { class: 'bl', points: s([q[3], q[2]]) + ' ' + s([q[2], q[3]], 20) }), S('polygon', { class: 'br', points: s([q[2], q[1]]) + ' ' + s([q[1], q[2]], 20) }), S('polygon', { class: 'bt', points: s(q) }));
+    let d = ''; const line = (a, b) => { const p = at(...a), o = at(...b); d += `M${p}L${o}`; };
+    for (let c = Math.ceil((c0 - M) * 4) / 4; c < c1 + M; c += 0.25) line([c, r0 - M], [c, r1 + M]); for (let r = Math.ceil((r0 - M) * 4) / 4; r < r1 + M; r += 0.25) line([c0 - M, r], [c1 + M, r]);
+    gB.append(S('path', { class: 'grid', d }));
+  } else { let d = ''; for (let y = Math.ceil(Y0 / 30) * 30; y < Y0 + T; y += 30) for (let x = 20; x < W; x += 30) d += `M${x} ${y}h.01`; gB.append(S('path', { class: 'grid dotty', d })); }
+
+  // Tracks with softened corners.
+  const curve = p => { const k = 0.16; let d = `M${at(...p[0])}`; for (let i = 1; i < p.length - 1; i++) { const near = o => { const L = Math.hypot(o[0] - p[i][0], o[1] - p[i][1]), f = Math.min(k, L / 2) / L; return at(p[i][0] + (o[0] - p[i][0]) * f, p[i][1] + (o[1] - p[i][1]) * f); }; d += `L${near(p[i - 1])}Q${at(...p[i])} ${near(p[i + 1])}`; } return d + `L${at(...p.at(-1))}`; };
+  for (const s of steps) for (const r of s.routes) for (let i = 1; i < r.stops.length; i++) { const k = key(r.stops[i - 1], r.stops[i]); if (edges[k]) continue; const [p, q] = k.split('|'), d = curve(findTrack(nodes[p], nodes[q], list, used)), bed = S('path', { class: 'bed', d }), path = S('path', { class: 'rail', d }); edges[k] = { from: p, path, g: S('g', { class: 'edge off' }, bed, path) }; gT.append(edges[k].g); }
+
+  // Trees on empty ground.
+  if (!tall) { const free = (c, r) => list.every(n => Math.hypot(n.c - c, n.r - r) > 0.8) && used.every(([u, v]) => { const x = Math.max(Math.min(u[0], v[0]), Math.min(c, Math.max(u[0], v[0]))), y = Math.max(Math.min(u[1], v[1]), Math.min(r, Math.max(u[1], v[1]))); return Math.hypot(x - c, y - r) > 0.3; });
+    for (let c = c0; c <= c1; c++) for (let r = r0; r <= r1; r++) [[0, 0, 1.1], [0.24, 0.1, 0.8], [-0.1, 0.24, 0.7]].forEach(([dc, dr, k]) => { if (free(c + dc, r + dr)) { const [x, y] = at(c + dc, r + dr); gN.append(Object.assign(raw(tree(k), { transform: `translate(${x},${y})`, class: 'tree' }), { depth: c + dc + r + dr })); } }); }
+
+  for (const n of list) {
+    n.g = raw(`${platform()}<g class="obj">${art(n.id)}</g>`, { class: 'node', transform: `translate(${n.x},${n.y})` }); n.g.depth = tall ? n.y : n.c + n.r; gN.append(n.g);
+    const w = n.label.length * EM + 28; n.top = S('g', { class: 'node tagged', transform: `translate(${n.x},${n.y})` }); gL.append(n.top);
+    if (labels) { const t = S('text', { y: 61 + F * 0.34, 'font-size': F }); t.textContent = n.label; n.top.append(S('rect', { class: 'pill', x: -w / 2, y: 61 - F * 0.78, width: w, height: F * 1.56, rx: F * 0.78 }), t); }
+    n.badge = S('g', { class: 'note' }); n.top.append(n.badge);
+  }
+  gN.append(...[...gN.children].sort((a, b) => a.depth - b.depth));
+
+  // A train car is a small box, redrawn for the direction it is travelling in.
+  const flat = tall ? (x, y, z) => [x, y * 0.9 - z] : P;
+  const car = (g, ux, uy) => { const L = 23, D = 11, H = 17, c = [[-L, -D], [L, -D], [L, D], [-L, D]].map(([l, d]) => [ux * l - uy * d, uy * l + ux * d]), at3 = (p, z) => flat(p[0], p[1], z), lerp = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k], str = a => a.map(p => p.map(v => v.toFixed(1)).join(',')).join(' ');
+    const sides = c.map((p, i) => [p, c[(i + 1) % 4], i]).sort((a, b) => at3(lerp(a[0], a[1], 0.5), 0)[1] - at3(lerp(b[0], b[1], 0.5), 0)[1]).slice(2); let h = '';
+    for (const [p, q, i] of sides) { h += `<polygon class="${at3(p, 0)[0] + at3(q, 0)[0] > 0 ? 'c2' : 'c1'}" points="${str([at3(p, H), at3(q, H), at3(q, 2), at3(p, 2)])}"/>`; for (const [k0, k1] of i % 2 ? [[0.16, 0.84]] : [[0.08, 0.3], [0.39, 0.61], [0.7, 0.92]]) { const a = lerp(p, q, k0), b = lerp(p, q, k1); h += `<polygon class="cw" points="${str([at3(a, H - 3), at3(b, H - 3), at3(b, H - 9), at3(a, H - 9)])}"/>`; } }
+    g.innerHTML = h + `<polygon class="ct" points="${str(c.map(p => at3(p, H)))}"/>`; };
+
+  let trains = [];
+  const show = (i, upTo = i) => {
+    const s = steps[i], seen = new Set(), seenE = new Set();
+    steps.slice(0, upTo + 1).forEach(q => { q.routes.forEach(r => r.stops.forEach((x, j) => { seen.add(x); if (j) seenE.add(key(r.stops[j - 1], x)); })); [...q.bad, ...q.hot, ...Object.keys(q.note)].forEach(x => seen.add(x)); });
+    const now = new Set([...s.routes.flatMap(r => r.stops), ...s.bad, ...s.hot, ...Object.keys(s.note)]), nowE = {}; s.routes.forEach(r => r.stops.forEach((x, j) => { if (j) { const k = key(r.stops[j - 1], x); nowE[k] = nowE[k] === 'ok' ? 'ok' : r.kind; } }));
+    for (const k in edges) edges[k].g.setAttribute('class', `edge ${seenE.has(k) ? '' : 'off'} ${nowE[k] ? 'on ' + nowE[k] : ''}`);
+    for (const n of list) {
+      const c = `${seen.has(n.id) ? '' : 'off'} ${now.has(n.id) ? 'on' : ''} ${s.bad.includes(n.id) ? 'bad' : ''} ${s.hot.includes(n.id) ? 'hot' : ''}`; n.g.setAttribute('class', 'node ' + c); n.top.setAttribute('class', 'node tagged ' + c); n.badge.replaceChildren();
+      const txt = s.note[n.id]; if (txt) { const w = txt.length * EM + 26, x = Math.max(X0 + 6 - n.x, Math.min(-w / 2, X0 + W - 6 - n.x - w)), t = S('text', { x: x + w / 2, y: -91 + F * 0.34, 'font-size': F }); t.textContent = txt; n.badge.append(S('path', { d: 'M-8-78h16l-8 10z' }), S('rect', { x, y: -91 - F * 0.75, width: w, height: F * 1.5, rx: 8 }), t); }
+    }
+    gM.replaceChildren();
+    trains = s.routes.map(r => { const legs = r.stops.slice(1).map((b, j) => { const a = r.stops[j], e = edges[key(a, b)]; return { path: e.path, rev: e.from !== a, len: e.path.getTotalLength() }; }), g = S('g', { class: `car ${r.kind}` }); gM.append(g); return { g, legs, total: legs.reduce((a, l) => a + l.len, 0), kind: r.kind }; });
+  };
+  const place = ms0 => {
+    for (const [n, tr] of trains.entries()) {
+      const ms = ms0 + (whole ? n * 1700 : 0), speed = tr.kind === 'slow' ? 0.14 : 0.27, stop = tr.kind === 'fail' ? tr.total - tr.legs.at(-1).len * 0.45 : tr.total, span = stop / speed, t = ms % (span + 700), end = t > span; let d = Math.min(stop, t * speed), i = 0;
+      while (i < tr.legs.length - 1 && d > tr.legs[i].len) d -= tr.legs[i++].len;
+      const l = tr.legs[i], p = x => l.path.getPointAtLength(l.rev ? l.len - x : x), a = p(Math.max(0, d - 3)), b = p(Math.min(l.len, d + 3)), q = p(d), dx = b.x - a.x, dy = b.y - a.y;
+      let ux = tall ? dx : dx / A + dy / B, uy = tall ? dy : dy / B - dx / A; const L = Math.hypot(ux, uy) || 1; ux /= L; uy /= L; const dir = ux.toFixed(2) + uy.toFixed(2); if (dir !== tr.dir) { tr.dir = dir; car(tr.g, ux, uy); }
+      tr.g.setAttribute('transform', `translate(${q.x.toFixed(1)},${q.y.toFixed(1)})`); tr.g.classList.toggle('boom', end && tr.kind === 'fail'); tr.g.style.opacity = end && tr.kind !== 'fail' ? 0 : 1;
+    }
+  };
+  return { svg, steps, nodes, show, place };
+}

@@ -1,5 +1,7 @@
 // Fault finder: [symptom, [options], index of best answer, why]
 export const faults = [
+  ['A meeting room was booked twice for 10:00. The code checks for an existing booking, finds none, then inserts one. Both bookings were made in the same second.', ['Check twice before inserting', 'Add a constraint so the database refuses overlapping bookings', 'Lock the existing booking rows', 'Add a cache'], 1, 'Both checks ran before either insert. There was no row to lock, so only a constraint or serializable isolation stops it.'],
+  ['After a deploy to half the servers, some users lose their new phone number whenever they edit their name.', ['The database is corrupt', 'Old code drops fields it does not know when it saves', 'Replication lag', 'The load balancer is slow'], 1, 'Old servers read the record, forget the unknown field, and write it back without it. Keep unknown fields, or update only the columns you changed.'],
   ['Every day at 12:00:00 the database spikes for a few seconds, then recovers. Thousands of cached items were loaded together by a midnight job with a 12-hour lifetime.', ['Buy a bigger database', 'Add random time to each expiry', 'Shard the database', 'Turn off the cache'], 1, 'They all expire in the same second. A little randomness (jitter) spreads the refills out.'],
   ['Average response time is fine, but 1 in 100 users waits 8 seconds. Only requests handled by server 7 are slow.', ['Look at the average more closely', 'Add more servers', 'Take server 7 out and investigate', 'Add an index'], 2, 'Averages hide this. When p99 is bad and p50 is fine, look for one bad server, shard or customer.'],
   ['You added three read replicas. Writes are still too slow.', ['Add three more replicas', 'Replicas copy every write, so they cannot help. Reduce, batch or shard writes', 'Put a CDN in front', 'Use UDP'], 1, 'Each replica must apply every write. Replicas help reads only.'],
@@ -20,6 +22,11 @@ export const faults = [
 
 // Flashcards: [line, question, answer]
 export const cards = [
+  ['b', 'What is write skew?', 'Two transactions check the same rule, change different rows, and together break the rule. Only serializable isolation prevents it in general.'],
+  ['b', 'Backward or forward compatibility: old code reads new data?', 'Forward. Old code must ignore fields it does not know.'],
+  ['b', 'Why never reuse a Protocol Buffers field number?', 'Old data still uses it with the old meaning, so it is read wrongly, with no error.'],
+  ['d', 'Which clock measures a timeout?', 'The monotonic one. The time-of-day clock can jump backwards.'],
+  ['d', 'A request times out. What do you know?', 'Only that no answer came. The work may have been done.'],
   ['f', 'How many seconds are in a day, for estimates?', '86,400. Round to 100,000.'],
   ['f', '1 million requests a day is how many per second?', 'About 12.'],
   ['f', 'Vertical or horizontal scaling: which removes the single point of failure?', 'Horizontal. Vertical is simpler, but has a ceiling.'],

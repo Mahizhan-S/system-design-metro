@@ -2,7 +2,7 @@
 
 A free, playful course in system design, from complete beginner to architect. Each lesson has an animated diagram you step through, and many have a simulator to break.
 
-- **47 lessons** on six lines: foundations, building blocks, distributed systems, advanced, architect, case studies
+- **50 lessons** on six lines: foundations, building blocks, distributed systems, advanced, architect, case studies
 - **15 simulators**, such as a hash ring, a Raft election and a retry storm
 - **Launch week**, a game about keeping a site alive
 - **Fault finder** and **flashcards** with spaced repetition
@@ -39,12 +39,14 @@ npm run serve     # then open http://localhost:4173
 | Simulators | `site/src/sims.js`, with the logic in `site/src/core.js` |
 | Game balance | `SHOP` and `DAYS` in `site/src/core.js` |
 | Flashcards and faults | `site/src/play-data.js` |
+| Illustrations | `site/src/art.js` |
+| Diagram engine | `site/src/stage.js` |
 | Look | `site/src/style.css` |
 
 A new Markdown file in `content/` becomes a new station. It also needs a scene, or the build stops and tells you.
 
 ## Sources
 
-Each lesson links to its sources. The Architect line draws on ideas from *Fundamentals of Software Architecture*, 2nd edition, by Mark Richards and Neal Ford (O'Reilly), explained in original words. Two case studies and several additions were inspired by NeetCode's system design courses, also in original words.
+Each lesson links to its sources. The Architect line draws on ideas from *Fundamentals of Software Architecture*, 2nd edition, by Mark Richards and Neal Ford (O'Reilly), explained in original words. Three lessons on transactions, data formats and distributed faults draw on *Designing Data-Intensive Applications* by Martin Kleppmann (O'Reilly), also in original words. Two case studies and several additions were inspired by NeetCode's system design courses, also in original words.
 
-Do not add the book or the videos, or text, transcripts, figures or frames from them, to this repository.
+Do not add the books or the videos, or text, transcripts, figures or frames from them, to this repository.

@@ -43,6 +43,13 @@ export const scenes = {
   ['Save it safely', 'Changes go to the log first. After a crash, the log is replayed and nothing committed is lost.', 'app>db>doc', { note: { doc: 'flushed to disk' } }],
   ['Two buyers, one item', 'Ana and Bo both read "1 left". Both buy. Now you have sold something you do not have.', 'user1>app>db;user2>app>db', { hot: 'db', note: { db: 'stock: -1' } }],
   ['Let the database decide', 'UPDATE … SET stock = stock - 1 WHERE stock >= 1. Ana changes one row. Bo changes none, so he sees "sold out".', 'user1>app>db;!user2>app', { note: { db: 'stock: 0' } }]] },
+'05b-when-transactions-collide': { n: 'user1:Dr Ana@0,0 user2:Dr Bo@0,2 app:Rota app@1,1 db:Shifts@3,1 clock:Snapshot@2,0 lock:Serializable@3,2', s: [
+  ['One rule', 'At least one doctor must always be on call. Tonight there are two.', 'user1>app>db', { note: { db: 'on call: 2' } }],
+  ['Both feel ill', 'Ana and Bo ask to leave at the same moment. Each transaction counts the doctors on call.', 'user1>app>db;user2>app>db', { note: { db: 'on call: 2' } }],
+  ['Both see two', 'Each reads a frozen snapshot, which says 2. So each decides that leaving is safe.', 'app>clock>app', { note: { clock: 'still says 2' } }],
+  ['Nobody left', 'They changed different rows, so nothing looked like a conflict. This is write skew.', 'app>db', { hot: 'db', note: { db: 'on call: 0' } }],
+  ['Check at commit', 'Serializable notices that Bo decided using old facts, and cancels him.', 'user1>app>lock>db;!user2>app', { note: { lock: 'one cancelled' } }],
+  ['Try again', 'The app retries for Bo. Now the count is 1, so the rule holds and he is told no.', 'user2>app>db>app>user2', { note: { db: 'on call: 1' } }]] },
 '06-nosql-and-choosing-a-database': { n: 'app:Your app@0,1 db1:Relational@2,0 cache:Key-value@2,1 db2:Wide-column@2,2 se:Search@4,0 st:Object storage@4,1 db3:Warehouse@4,2', s: [
   ['Start relational', 'Tables, joins and transactions. The right default until you can name what it fails at.', 'app>db1'],
   ['Lookups by key', 'Sessions and counters need no joins, only speed. Key-value stores do that one thing very well.', 'app>cache>app', { note: { cache: 'under 1 ms' } }],
@@ -75,6 +82,13 @@ export const scenes = {
   ['Storage tells us', 'An event starts the processing. Trust this event, not the client saying "done".', '~st>w', { note: { w: 'check, convert' } }],
   ['Save the details', 'The name, owner and size go to the database.', 'app>db'],
   ['Keep search in step', 'Changes flow from the database to the index. Writing to both yourself would leave them different one day.', '~db>q>se', { note: { se: 'a few secs behind' } }]] },
+'10b-changing-data-safely': { n: 'user:Old phone app@0,1 lb:Router@1,1 app1:Code v1@2,0 app2:Code v2@2,2 db:Users@3,1 doc:Schema@4,0', s: [
+  ['One version', 'Code v1 writes users with a name and an email. Life is simple.', 'user>lb>app1>db', { note: { db: 'name, email' } }],
+  ['Roll out v2', 'The new code also stores a phone number. Both versions run together for a while.', 'lb>app1>db;lb>app2>db', { note: { app2: 'adds phone' } }],
+  ['New code, old data', 'v2 reads a row with no phone number. It must cope. That is backward compatibility.', 'db>app2', { note: { app2: 'phone: empty' } }],
+  ['Old code, new data', 'v1 reads a row with a field it has never heard of, and ignores it. That is forward compatibility.', 'db>app1', { note: { app1: 'phone? skip' } }],
+  ['A shared description', 'A schema gives each field a number that is never reused, so old and new code agree.', '~doc>app1;~doc>app2', { note: { doc: 'phone = 4' } }],
+  ['Someone reuses a number', 'Old rows now mean something else. Nothing crashes. The data is quietly wrong.', 'db>app2', { bad: 'doc', hot: 'app2', note: { app2: 'phone: "fax"' } }]] },
 '11-replication': { n: 'user:User@0,1 app:App@1,1 db1:Leader@2,1 db2:Follower A@4,0 db3:Follower B@4,2', s: [
   ['One writes, all copy', 'All writes go to the leader. Followers receive the same changes.', 'user>app>db1;~db1>db2;~db1>db3'],
   ['Read from copies', 'Followers answer reads, so adding followers adds read capacity. It does nothing for writes.', 'app>db2;app>db3'],
@@ -88,6 +102,13 @@ export const scenes = {
   ['An awkward question', '"Orders for this seller" must ask every shard and wait for the slowest.', 'lb>db1>lb;lb>db2>lb;lb>db3>lb', { note: { db3: 'slowest' } }],
   ['A celebrity', 'Hashing spreads keys, not popularity. One famous user heats up one shard.', 'user>lb>db1', { hot: 'db1', note: { db1: 'hot key' } }],
   ['Adding a shard', 'With hash % N, about 80% of keys move. With consistent hashing, only the new shard\'s share moves.', '~db2>db4;~db1>db4;~db3>db4', { note: { db4: 'gets ~25%' } }]] },
+'12b-what-can-go-wrong': { n: 'app1:Node A@0,1 net:Network@2,1 app2:Node B@4,1 clock:Time server@2,0 db:Storage@3,2', s: [
+  ['Ask a question', 'Node A sends a request through the network, and Node B answers. Most days, this is all you see.', 'app1>net>app2>net>app1'],
+  ['Silence', 'No answer. Was the request lost, is B slow, or did B crash? A cannot tell.', '!app1>net', { note: { app1: '???' } }],
+  ['Done, but unheard', 'B did the work and its reply was lost. From A, this looks exactly the same.', 'app1>net>app2;!app2>net', { note: { app2: 'done!', app1: '???' } }],
+  ['Clocks disagree', 'Time servers correct the clocks, but delays and drift leave them apart.', '~clock>net>app1;~clock>net>app2', { note: { app1: '12:00:00.050', app2: '12:00:00.000' } }],
+  ['The wrong write wins', 'B wrote later, but its clock is behind. "Last write wins" throws the newer value away.', 'app1>db;!app2>db', { hot: 'db', note: { db: 'keeps the old one' } }],
+  ['A nap', 'A pauses for 15 seconds and is replaced. It wakes up and carries on as if nothing happened.', '!app1>db', { bad: 'app1', note: { db: 'token too old' } }]] },
 '13-consistency-and-consensus': { n: 'user:Client@0,1 db1:Node 1@1,1 db2:Node 2@2,0 db3:Node 3@3,0 db4:Node 4@4,1 db5:Node 5@2,2', s: [
   ['Choose a leader', 'Five nodes vote. Node 1 gets a majority, so it leads this term.', 'db2>db1;db3>db1;db5>db1', { note: { db1: 'leader, term 1' } }],
   ['Agree on a change', 'The leader sends the change to all. Once 3 of 5 have it, the change is committed.', 'user>db1;db1>db2;db1>db5;db1>db4', { note: { db1: '3 of 5' } }],

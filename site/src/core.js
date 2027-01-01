@@ -157,3 +157,17 @@ export function route(w, h, cost, from, to, guided) {
   const path = []; if (dist[to] < Infinity) for (let i = to; i !== undefined; i = prev[i]) path.unshift(i);
   return { path, time: dist[to], looked: done };
 }
+
+/** "Last write wins" with one clock ahead. A writes at 0 ms, B writes `gap` ms later. Ties go to A. */
+export const lastWriteWins = (skew, gap) => ({ a: skew, b: gap, winner: gap > skew ? 'B' : 'A' });
+
+/** What PostgreSQL does when two transactions overlap. Levels: rc, si (repeatable read), ser. */
+export function collide(what, level) {
+  const A = 'a', B = 'b', cancel = [B, 'B is cancelled: "could not serialize access". The app tries again.'];
+  if (what === 'stock') { const open = [[A, 'A reads: 1 left'], [B, 'B reads: 1 left'], [A, 'A saves: 0 left, and commits']];
+    return level === 'rc' ? { ok: false, steps: [...open, [B, 'B saves: 0 left, and commits']], why: 'A lost update. One item, two happy customers, one apology. Use UPDATE … SET stock = stock - 1 WHERE stock >= 1.' } : { ok: true, steps: [...open, cancel, [B, 'B reads: 0 left. "Sold out"']], why: 'The database saw that B was changing a row that had moved on. You must write the retry.' }; }
+  if (what === 'rota') { const open = [[A, 'Ana counts: 2 on call'], [B, 'Bo counts: 2 on call'], [A, 'Ana leaves, and commits']];
+    return level !== 'ser' ? { ok: false, steps: [...open, [B, 'Bo leaves, and commits'], ['x', 'On call: nobody']], why: level === 'si' ? 'Write skew. They changed different rows, so snapshot isolation saw no conflict.' : 'Write skew. Each checked the rule, and together they broke it.' } : { ok: true, steps: [...open, cancel, [B, 'Bo counts: 1 on call. He must stay']], why: 'Only serializable notices that Bo decided using a count that is no longer true.' }; }
+  const open = [[A, 'Report reads account 1: $500'], [B, 'Transfer moves $100 from account 2 to account 1, and commits']];
+  return level === 'rc' ? { ok: false, steps: [...open, [A, 'Report reads account 2: $400'], ['x', 'Report says $900. The truth is $1,000']], why: 'Read skew. The report saw two different moments. $100 seems to have vanished.' } : { ok: true, steps: [...open, [A, 'Report reads account 2, as it was at the start: $500'], ['x', 'Report says $1,000']], why: 'The report reads one frozen moment, however long it takes.' };
+}

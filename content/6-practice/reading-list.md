@@ -12,7 +12,7 @@
 | *Understanding Distributed Systems* (Roberto Vitillo) | Short, gentle route to Part 3 | [Author's site](https://understandingdistributed.systems/) | DDIA feels too heavy |
 | *Database Internals* (Alex Petrov) | Storage engines in depth | [Author's site](https://www.databass.dev/) | You want to specialise in databases |
 
-Get the **second** edition of DDIA, not the 2017 first. See [the author's announcement](https://martin.kleppmann.com/2026/03/24/designing-data-intensive-applications-2e.html). Check your public library too: many offer O'Reilly access free.
+If you are buying DDIA, get the **second** edition. If you already own the 2017 first, start with that. [Read alongside DDIA](read-alongside.md) matches the chapters of both to stations. See [the author's announcement](https://martin.kleppmann.com/2026/03/24/designing-data-intensive-applications-2e.html). Check your public library too: many offer O'Reilly access free.
 
 **Video courses.** If you own NeetCode's system design courses, [Watch alongside](watch-alongside.md) matches each video with a station.
 
