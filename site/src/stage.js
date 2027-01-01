@@ -10,7 +10,7 @@ const CELL = 181;
 export const parseScene = scene => {
   const nodes = {};
   for (const part of scene.n.split(/ (?=[a-z]+\d*:)/)) { const [, id, label, c, r] = part.match(/^([a-z]+\d*):(.*)@(\d),(\d)$/); nodes[id] = { id, label, c: +c, r: +r }; }
-  const steps = scene.s.map(([t, x, r, o = {}]) => ({ t, x, routes: (r || '').split(';').filter(Boolean).map(s => ({ kind: s[0] === '!' ? 'fail' : s[0] === '~' ? 'slow' : 'ok', stops: s.replace(/^[!~]/, '').split('>') })), bad: (o.bad ?? '').split(' ').filter(Boolean), hot: (o.hot ?? '').split(' ').filter(Boolean), note: o.note ?? {} }));
+  const steps = scene.s.map(([t, x, r, o = {}]) => ({ t, x, routes: (r || '').split(';').filter(Boolean).map(s => ({ kind: s[0] === '!' ? 'fail' : s[0] === '~' ? 'slow' : 'ok', stops: s.replace(/^[!~]/, '').split('>') })), bad: (o.bad ?? '').split(' ').filter(Boolean), hot: (o.hot ?? '').split(' ').filter(Boolean), cut: (o.cut ?? '').split(' ').filter(Boolean).map(e => key(...e.split('-'))), note: o.note ?? {} }));
   return { nodes, steps };
 };
 
@@ -30,11 +30,12 @@ export function findTrack(a, b, nodes, used, cols = 5, rows = 3) {
   return best.filter((p, i) => !i || p[0] !== best[i - 1][0] || p[1] !== best[i - 1][1]);
 }
 
-/** When a step puts a new block between two others, the old direct track is taken away. Returns those tracks for each step. */
+/** When a step puts a new block between two others, the old direct track is taken away. Background work never replaces anything. Returns those tracks for each step. */
 export function replaced(steps) {
   const first = {}, last = {}; return steps.map((s, k) => {
     for (const x of [...s.routes.flatMap(r => r.stops), ...s.bad, ...s.hot, ...Object.keys(s.note)]) first[x] ??= k;
-    const out = []; for (const { stops } of s.routes) for (let i = 0; i < stops.length; i++) for (let j = i + 2; j < stops.length; j++) { const e = key(stops[i], stops[j]), mid = stops.slice(i + 1, j); if (e in last && !mid.includes(stops[i]) && !mid.includes(stops[j]) && mid.some(m => first[m] > last[e])) out.push(e); }
+    const out = [...s.cut]; for (const { stops, kind } of s.routes) if (kind !== 'slow') for (let i = 0; i < stops.length; i++) for (let j = i + 2; j < stops.length; j++) { const e = key(stops[i], stops[j]), mid = stops.slice(i + 1, j); if (e in last && !mid.includes(stops[i]) && !mid.includes(stops[j]) && mid.some(m => first[m] > last[e])) out.push(e); }
+    for (const e of out) delete last[e];
     for (const { stops } of s.routes) stops.forEach((x, j) => { if (j) last[key(stops[j - 1], x)] = k; }); return out; });
 }
 

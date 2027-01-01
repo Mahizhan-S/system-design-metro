@@ -1,7 +1,7 @@
 import { test } from 'node:test';
+import { scenes } from './src/scenes.js'; import { parseScene, replaced } from './src/stage.js';
 import assert from 'node:assert/strict';
 import * as c from './src/core.js';
-
 test('cache: bigger and more skewed means more hits', () => {
   const small = c.cacheHitRate({ size: 10, skew: 1 }), big = c.cacheHitRate({ size: 80, skew: 1 });
   assert.ok(big > small);
@@ -38,7 +38,6 @@ test('balancer skips dead servers', () => {
   for (const a of ['round', 'random', 'two', 'least']) for (let i = 0; i < 50; i++) assert.notEqual(c.pick(a, [0, null, 3], i, r), 1);
   assert.equal(c.pick('least', [null, null], 0, r), -1);
 });
-
 test('route: A* finds an equally fast route and looks at fewer places', () => {
   const r = c.rng(3);
   for (let n = 0; n < 60; n++) {
@@ -48,7 +47,6 @@ test('route: A* finds an equally fast route and looks at fewer places', () => {
     if (a.time < Infinity) assert.equal(a.path.slice(1).reduce((s, i) => s + cost[i], 0), a.time); else assert.equal(a.path.length, 0);
   }
 });
-
 function greedy(seed) { // buys whatever most improves the next day, as a thoughtful player would
   const g = c.newGame(), r = c.rng(seed);
   while (!g.over) {
@@ -70,17 +68,34 @@ test('game: doing nothing loses, thinking wins, and it is not trivial', () => {
   console.log(`greedy happy ${g.happy}, served ${g.log.map(x => Math.round(x.served * 100))}, idle lasted ${idle.day} days, random play wins ${wins}/200`);
   assert.ok(wins < 100);
 });
-
 test('clocks and isolation levels', () => {
   assert.equal(c.lastWriteWins(30, 80).winner, 'B'); assert.equal(c.lastWriteWins(100, 80).winner, 'A');
   const ok = w => ['rc', 'si', 'ser'].map(l => c.collide(w, l).ok);
   assert.deepEqual(ok('stock'), [false, true, true]); assert.deepEqual(ok('rota'), [false, false, true]); assert.deepEqual(ok('report'), [false, true, true]);
 });
-
 test('tail latency, Lamport clocks, columns and carts', () => {
   assert.equal(Math.round(c.slowPages(100, .01) * 100), 63); assert.ok(c.slowPages(100, .01, true) < .011);
   const r = c.lamport(['A', 'A', 'AB', 'BA']); assert.ok(r[2].broken); assert.ok(r.every(x => !x.to || x.smart[1] > x.smart[0]));
   const s = c.scanned(1e9, 100, 4, 1); assert.equal(s.row / s.col, 25);
   const base = ['milk', 'eggs'], m = h => c.mergeCarts(base, ['milk', 'eggs', 'bread'], ['milk'], h).join();
   assert.deepEqual([m('last'), m('join'), m('crdt')], ['milk', 'milk,eggs,bread', 'milk,bread']);
+});
+test('every diagram is wired like a real system', () => {
+  const bad = [];
+  for (const [slug, sc] of Object.entries(scenes)) {
+    const { nodes, steps } = parseScene(sc), gone = replaced(steps), into = {}, out = {}, seen = new Set(), pair = (a, b) => [a, b].sort().join('|'); let alive = new Set();
+    steps.forEach((s, i) => {
+      for (const x of [...s.routes.flatMap(r => r.stops), ...s.bad, ...s.hot, ...Object.keys(s.note), ...s.cut.flatMap(e => e.split('|'))]) if (!nodes[x]) bad.push(`${slug} ${i + 1}: unknown ${x}`); else seen.add(x);
+      for (const e of s.cut) if (!alive.has(e)) bad.push(`${slug} ${i + 1}: nothing to cut at ${e}`);
+      gone[i].forEach(e => alive.delete(e)); for (const { stops } of s.routes) stops.forEach((b, j) => { if (!j) return; const a = stops[j - 1]; (out[a] ??= new Set()).add(b); (into[b] ??= new Set()).add(a); alive.add(pair(a, b)); });
+      for (const r of s.routes) { const p = r.stops; if (p.length > 3 && p[0] === p.at(-1) && p[1] !== p.at(-2)) bad.push(`${slug} ${i + 1}: the answer skips ${p[1]}`); }
+    });
+    for (const id in nodes) { const k = id.replace(/\d+$/, ''), others = x => [...(x[id] ?? [])].filter(y => !/^(user|phone|you)/.test(y));
+      if (!seen.has(id)) bad.push(`${slug}: ${id} never appears`);
+      if (k === 'q' && !(into[id] && out[id])) bad.push(`${slug}: queue ${id} needs someone who fills it and someone who empties it`);
+      if (k === 'cdn' && !others(out).length && !others(into).length) bad.push(`${slug}: CDN ${id} has no origin`); }
+    // Copies with the same name ("App 1", "App 2") must reach the same data.
+    for (const kind of ['app', 'lb']) { const same = Object.values(nodes).filter(n => new RegExp(`^${kind}\\d`).test(n.id) && /^(App|Server|Gateway) \d/.test(n.label)), data = n => [...(out[n.id] ?? [])].filter(x => /^(db|cache|q|st)/.test(x)).sort().join(); if (new Set(same.map(data)).size > 1) bad.push(`${slug}: ${same.map(n => `${n.id} reaches ${data(n) || 'nothing'}`).join(', ')}`); }
+  }
+  assert.deepEqual(bad, []);
 });

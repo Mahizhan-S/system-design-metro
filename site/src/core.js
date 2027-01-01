@@ -85,12 +85,12 @@ export function pick(algo, queues, turn, r) {
   return alive.reduce((b, i) => (queues[i] < queues[b] ? i : b), alive[0]);
 }
 
-// ---------- Launch week game ----------
+// ---------- Launch countdown game ----------
 export const SHOP = {
   app: { name: 'App server', price: 120, max: 9, what: 'Handles 100 more requests' },
   cdn: { name: 'CDN', price: 150, max: 1, what: 'Serves 90% of images and files' },
   cache: { name: 'Cache', price: 200, max: 1, what: 'Answers 80% of reads from memory' },
-  replica: { name: 'Read replica', price: 180, max: 4, what: 'Adds read capacity, and can replace a dead database' },
+  replica: { name: 'Read replica', price: 180, max: 4, what: 'Adds read capacity, but must copy every write. Can replace a dead database' },
   queue: { name: 'Queue', price: 160, max: 1, what: 'Halves the peak load of writes' },
   limiter: { name: 'Rate limiter', price: 130, max: 1, what: 'Turns away 90% of bots' },
 };
@@ -119,7 +119,7 @@ export function runDay(own, d) {
   const writeCost = d.writes * fa * 2 * (own.queue ? 0.5 : 1);
   const fw = primary ? Math.min(1, DB / Math.max(1, writeCost)) : 0;
   const readNeed = (d.reads + bots) * fa * (cached ? 0.2 : 1);
-  const readCap = primary ? Math.max(0, DB - writeCost) + replicas * DB : 0;
+  const readCap = primary ? (1 + replicas) * Math.max(0, DB - writeCost) : 0;
   const fr = Math.min(1, readCap / Math.max(1, readNeed));
   const people = d.files + d.reads + d.writes;
   const okFiles = d.files * (own.cdn ? 0.9 + 0.1 * fa : fa);
@@ -128,7 +128,7 @@ export function runDay(own, d) {
   const problem = served >= 0.98 ? null
     : !primary ? 'db-dead' : fa < 0.999 && fa <= Math.min(fr, fw) ? (bots > load * 0.3 ? 'bots' : files > load * 0.35 && !own.cdn ? 'files' : 'app')
     : fw < fr ? 'writes' : d.fail === 'cache' && own.cache ? 'cold-cache' : 'reads';
-  return { served, problem, appUse: load / Math.max(1, appCap), dbUse: primary ? (writeCost + readNeed) / (DB * (1 + replicas)) : 9, earned: Math.round(people * served * 0.62) + 60 };
+  return { served, problem, appUse: load / Math.max(1, appCap), dbUse: primary ? (writeCost * (1 + replicas) + readNeed) / (DB * (1 + replicas)) : 9, earned: Math.round(people * served * 0.62) + 60 };
 }
 export function buy(g, item) {
   const s = SHOP[item];

@@ -5,7 +5,7 @@ A free, playful course in system design, from complete beginner to architect. Ea
 - **60 lessons** on six lines: foundations, building blocks, distributed systems, advanced, architect, case studies
 - A **simple everyday example** at the top of every lesson, and a **short course** of twelve stations
 - **21 simulators**, such as a hash ring, a Raft election and a retry storm
-- **Launch week**, a game about keeping a site alive
+- **Launch countdown**, a game about keeping a site alive
 - **Fault finder** and **flashcards** with spaced repetition
 - No backend, accounts or tracking. Progress stays in your browser
 
