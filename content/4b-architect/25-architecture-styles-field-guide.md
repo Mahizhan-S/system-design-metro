@@ -1,8 +1,8 @@
 # 25. A field guide to architecture styles
 
-**Level:** advanced. **Needs:** chapters 16 and 24.
+**Level:** advanced. **Needs:** [Architecture styles](../3-distributed-systems/16-architecture-styles.md) and [Thinking like an architect](24-thinking-like-an-architect.md).
 
-> **Source.** The set of styles follows *Fundamentals of Software Architecture*, 2nd edition (Richards and Ford). The descriptions, comparisons and examples are my own.
+> **Source.** The set of styles follows *Fundamentals of Software Architecture*, 2nd edition (Richards and Ford). The descriptions, ratings and examples are my own.
 
 A style is the overall shape of a system. Naming one tells an experienced listener a great deal at once.
 
@@ -12,7 +12,7 @@ A style is the overall shape of a system. Naming one tells an experienced listen
 - *By technical role:* presentation, logic, data. One feature touches every layer.
 - *By business area:* orders, billing, delivery. One feature stays in one place. This suits most teams, and makes splitting later easier.
 
-**One deployment or many?** Many gives independent scaling and failure. It also brings every problem in Part 3.
+**One deployment or many?** Many gives independent scaling and failure. It also brings every problem in the Distributed systems line.
 
 ## Single deployment
 
@@ -41,7 +41,7 @@ A small core with plug-ins. Browsers and code editors work this way.
 ### Service-based
 A handful of large services by business area, often sharing one database.
 **Watch for:** schema changes affecting every service.
-**Fits:** a practical middle point. You get separate deployments and mostly keep database transactions. Often overlooked, and often right.
+**Fits:** a practical middle point. You get separate deployments and mostly keep database transactions. Often overlooked, and often right. [Services and how to split them](../3-distributed-systems/16-architecture-styles.md) warns about sharing a database. Here it can work, because there are only a few large services and someone owns the schema.
 
 ### Event-driven
 Components react to events rather than calling one another.
@@ -91,9 +91,9 @@ Mixing is normal: a modular monolith with an event-driven reporting part is a fi
 
 ## Check yourself
 
-1. An insurer sells in 30 countries with different rules. Which style?
+1. A payroll program is sold in 30 countries, each with its own tax rules. Which style?
 2. A team of 10 wants separate deployments but needs joins and transactions. Which style?
-3. Why does an online form of 12 dependent pages suit microservices badly?
+3. In a tax return, almost every answer changes what the next pages ask. Why does that suit microservices badly?
 
 <details><summary>Answers</summary>
 

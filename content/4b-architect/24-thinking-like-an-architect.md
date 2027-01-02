@@ -1,8 +1,8 @@
 # 24. Thinking like an architect
 
-**Level:** advanced. **Needs:** Parts 1 to 3.
+**Level:** advanced. **Needs:** the Foundations, Building blocks and Distributed systems lines.
 
-> **Source.** This line of three chapters draws on ideas from *Fundamentals of Software Architecture*, 2nd edition, by Mark Richards and Neal Ford (O'Reilly). The explanations and examples here are my own, and the book goes much further. Worth owning if you want to become an architect.
+> **Source.** The first three lessons of this line draw on ideas from *Fundamentals of Software Architecture*, 2nd edition, by Mark Richards and Neal Ford (O'Reilly). Here they are explained in my own words, with my own examples. The book goes much further. Worth owning if you want to become an architect.
 
 So far you have learned parts. An architect decides which parts are worth having.
 
@@ -24,11 +24,11 @@ So pick the **three** that decide whether this system succeeds, and say openly w
 
 | The business says | You hear |
 |---|---|
-| "We must beat competitors to market" | Ease of change, testing and deployment |
-| "We are buying two companies" | Integration, openness, scalability |
+| "It must be in the shops before school starts" | Ease of change, testing and deployment |
+| "Two hospitals will share one system from June" | Integration, clear data formats, security |
 | "Tickets go on sale at 10:00 sharp" | **Elasticity**: a sudden jump, which differs from steady growth |
 | "The regulator audits us each year" | Auditability, security, data retention |
-| "Money is tight" | Simplicity, and low running cost |
+| "One developer will look after it" | Simplicity, and low running cost |
 
 Some needs are never stated because everyone assumes them, such as security and availability. Raise them yourself.
 
@@ -43,15 +43,15 @@ Coupling is not evil. Inside a module, closeness is healthy. The **farther apart
 
 ### The quantum
 
-The book's most useful idea may be the **architecture quantum**: a part that can be deployed alone, does one job well, and has little static coupling to the outside. Count them in your system.
+The book's most useful idea may be the **architecture quantum**: a part that can be deployed alone, does one job well, and has little static coupling to the outside. Parts that must wait for each other at run time also count as one, because they slow down and fail together. Count them in your system.
 
-Twelve services sharing one database are **one** quantum. If the database stops, they all stop. They cannot have different availability or scale, whatever the diagram says.
+Twelve services sharing one database are **one** quantum. If the database stops, they all stop. Its limit is a limit for all of them, whatever the diagram says.
 
-Why count? If every part of the system needs the same qualities, one quantum (a monolith) is fine. If the public bidding page needs huge scale while the back office needs strict accuracy, you need at least two, and so a distributed design.
+Why count? If every part of the system needs the same qualities, one quantum (a monolith) is fine. Think of exam results day. The results page needs huge scale for one morning, while the office that enters the marks needs strict accuracy all year. Then you need at least two, and so a distributed design.
 
 ### Stamp coupling
 
-Service A needs a customer's name and receives their whole 500 KB profile. At 2,000 calls a second that is 1 GB/s to deliver names. Return only what is needed.
+A label printer needs a parcel's address and receives its whole 40 KB history. At 3,000 calls a second that is 120 MB/s to deliver addresses. Return only what is needed.
 
 ## The fallacies of distributed computing
 

@@ -1,6 +1,6 @@
 # 23. Designing AI systems
 
-**Level:** advanced. **Needs:** chapters 07, 09 and 10.
+**Level:** advanced. **Needs:** [Caching](../2-building-blocks/07-caching.md), [Queues and streams](../2-building-blocks/09-queues-and-streams.md) and [Files and search](../2-building-blocks/10-files-and-search.md).
 
 Systems built around large language models use everything you have learned, with unusual numbers: requests take seconds, hardware is scarce, answers vary, and cost depends on the length of text.
 

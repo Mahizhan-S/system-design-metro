@@ -1,6 +1,6 @@
 # 14. Transactions across services, and idempotency
 
-**Level:** advanced. **Needs:** chapters 05, 09 and 13.
+**Level:** advanced. **Needs:** [Relational databases](../2-building-blocks/05-relational-databases.md), [Queues and streams](../2-building-blocks/09-queues-and-streams.md) and [Consistency and consensus](13-consistency-and-consensus.md).
 
 An order needs to reserve stock, charge a card and create a shipment. These live in three services. One database transaction cannot cover them, and any step can fail.
 
@@ -78,11 +78,11 @@ CREATE TABLE idempotency_keys (
 );
 ```
 
-1. Try to insert the key. The primary key guarantees that only one request wins.
-2. If it exists and is **done**, return the saved response.
-3. If it is **in progress**, return 409 or wait.
-4. If the hash differs, the client reused a key for a different request: reject it.
-5. Do the work and save the response in the **same transaction**.
+1. Insert the key as `in_progress` and commit. The primary key guarantees that only one request wins.
+2. If the key already exists, compare the hash first. If it differs, the client reused a key for a different request: reject it.
+3. If it is **done**, return the saved response.
+4. If it is **in progress**, return 409 or wait. If it stays that way too long, the first attempt probably crashed: find out how far it got, then finish it.
+5. Do the work, and in the **same transaction** save the response and mark the key `done`.
 
 When the work calls an outside provider, it cannot be in your transaction. Pass **your key to the provider** too, so that retrying there is safe. If you crash and are unsure, ask the provider what happened before trying again.
 

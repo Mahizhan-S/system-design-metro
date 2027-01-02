@@ -1,6 +1,6 @@
 # 03. Numbers and estimation
 
-**Level:** beginner. **Needs:** chapter 01.
+**Level:** beginner. **Needs:** [What system design is](01-what-is-system-design.md).
 
 Estimates exist to change decisions. "Does this fit on one machine?" matters. Whether the answer is 4,200 or 4,700 requests per second usually does not.
 
@@ -94,7 +94,7 @@ Assume 200 million daily users, each posting 2 short posts and reading 50 posts.
 
 **Storage:** 400M × 1 KB = 400 GB/day ≈ 146 TB/year. With 3 copies, about 440 TB/year.
 
-**Media:** if 10% of posts have a 1 MB image, 40M × 1 MB = 40 TB/day. Media outweighs text by 100x.
+**Media:** if 10% of posts have an image, resized to 1 MB, 40M × 1 MB = 40 TB/day. Media outweighs text by 100x.
 
 **Cache:** keep the last 2 days of posts in memory: 800 GB, or a handful of large cache machines.
 

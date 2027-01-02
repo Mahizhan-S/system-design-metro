@@ -1,6 +1,6 @@
 # 07. Caching
 
-**Level:** intermediate. **Needs:** chapters 03 and 05.
+**Level:** intermediate. **Needs:** [Numbers and estimation](../1-foundations/03-numbers-and-estimation.md) and [Relational databases](05-relational-databases.md).
 
 A cache keeps a copy of something expensive close by. Adding one is easy. The hard parts are knowing when the copy is wrong, and surviving when the cache disappears.
 

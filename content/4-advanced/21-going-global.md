@@ -1,6 +1,6 @@
 # 21. Going global
 
-**Level:** advanced. **Needs:** chapters 11, 13 and 15.
+**Level:** advanced. **Needs:** [Replication](../3-distributed-systems/11-replication.md), [Consistency and consensus](../3-distributed-systems/13-consistency-and-consensus.md) and [Reliability](../3-distributed-systems/15-reliability.md).
 
 ## Why, and whether
 
@@ -14,7 +14,7 @@ Three reasons to run in several regions: **latency** for distant users, **surviv
 | Pattern | How | Data loss on failure | Notes |
 |---|---|---|---|
 | Backup and restore | Copies stored elsewhere | Hours | Cheapest |
-| Pilot light | Database replicated, apps off | Seconds to minutes | Start the apps when needed |
+| Pilot light | Database replicated, apps off | Seconds | Slower to recover: the apps must start first |
 | Warm standby | Small live copy | Seconds | Scale up on failover |
 | Active-passive | Full copy, unused | Seconds | Pays double |
 | Read-local, write-global | Reads nearby, writes to one region | Seconds | Good first step for latency |

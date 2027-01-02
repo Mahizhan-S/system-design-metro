@@ -62,11 +62,11 @@ User --> [ LB ] --+--> [ App 2 ] --+--> [ Database ]
 **Stage 7: sharding.** Data is split across machines. This is expensive in complexity, which is why it comes last.
 
 ```text
-User --> CDN
-  |
-  +--> LB --> App servers --> Cache
-                  |     \
-                  |      +--> Queue --> Workers --> Object storage
+User --> CDN -------------------------------> Object storage
+  |                                                  ^
+  +--> LB --> App servers --> Cache                  |
+                  |     \                            |
+                  |      +--> Queue --> Workers -----+
                   v
           Database shards, each with replicas
 ```
@@ -89,7 +89,7 @@ Developer -> build and test -> deploy -> servers
 - **Metrics** show how the system is doing over time.
 - **Alerts** tell you before your users do.
 
-More in [chapter 17](../3-distributed-systems/17-running-in-production.md).
+More in [Running systems in production](../3-distributed-systems/17-running-in-production.md).
 
 ## Functional and non-functional requirements
 
@@ -114,7 +114,7 @@ Availability and durability are different. A system can be down for an hour (poo
 ## Vertical and horizontal scaling
 
 - **Vertical:** a bigger machine. Simple, needs no code changes, has a ceiling, and leaves a single point of failure.
-- **Horizontal:** more machines. Nearly unlimited and survives failures, but brings all the distributed systems problems in Part 3.
+- **Horizontal:** more machines. Nearly unlimited and survives failures, but brings all the distributed systems problems in the Distributed systems line.
 
 Modern servers are very large. Scaling up first is often the correct engineering answer, not laziness.
 

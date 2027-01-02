@@ -19,7 +19,7 @@ Ana <--WebSocket--> Gateway 1 --> Chat service --> Messages DB
                                        |
                             Session store: Bo is on Gateway 7
                                        |
-Bo  <--WebSocket--> Gateway 7 <--------+        offline -> Push service
+Bo  <--WebSocket--> Gateway 7 <--------+--> Push service (when Bo is offline)
 ```
 
 ## Sending a message
@@ -35,9 +35,9 @@ If Ana's connection drops before step 3, her phone resends with the same ID and 
 
 **Order.** Phone clocks cannot be trusted. Number messages per conversation, with one shard owning each. A global order is neither needed nor affordable.
 
-**Missed messages.** Push delivery may fail, so the **database is the truth**. Each device remembers the last number it has seen, and on reconnect asks for everything after it. A gap in the numbers means: fetch again. This one rule fixes most delivery problems.
+**Missed messages.** Push delivery may fail, so the **database is the truth**. Each device remembers, for each chat, the last number it has without a gap, and on reconnect asks for everything after it. A gap in the numbers means: fetch again. If Bo's phone does not confirm a message within a few seconds, the server sends it again. This one rule fixes most delivery problems.
 
-**Storage.** Partition by `(conversation_id, time_bucket)`, sorted by message number, in a wide-column store.
+**Storage.** Partition by `(conversation_id, bucket)`, sorted by message number, in a wide-column store. The bucket is the message number divided by 10,000, rounded down. So "everything after 41" leads straight to the right partition, and no partition grows for ever.
 
 **Groups.** With 500 members, one message means up to 500 deliveries. For very large channels, members fetch when they open the channel.
 

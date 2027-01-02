@@ -1,6 +1,6 @@
 # 22. Clever data structures
 
-**Level:** advanced. **Needs:** chapter 07.
+**Level:** advanced. **Needs:** [Caching](../2-building-blocks/07-caching.md).
 
 Accept a tiny, known error and some problems shrink a thousandfold.
 
@@ -13,7 +13,7 @@ An array of bits and a few hash functions. To add an item, set the bits its hash
 
 It never misses something that was added. With 1% false positives it needs about 9.6 bits per item, whatever the item's size. One billion URLs take about 1.2 GB.
 
-Uses: skipping files in LSM trees, avoiding lookups for things that do not exist, crawlers. A plain one cannot delete. A counting Bloom filter or cuckoo filter can.
+Uses: skipping files in LSM trees, avoiding lookups for things that do not exist, crawlers. Every new item must be added to the filter too, or it would call a taken name free. A plain one cannot delete. A counting Bloom filter or cuckoo filter can.
 
 ## HyperLogLog: "how many different ones?"
 
@@ -32,7 +32,7 @@ A small grid of counters with one hash function per row. Add to one counter in e
 | Is it in the set? | Bloom filter | Says yes wrongly |
 | How many distinct? | HyperLogLog | About ±1% |
 | How many times? | Count-Min Sketch | Counts too high |
-| What is the p99? | t-digest, HDR histogram | Small, known |
+| What is the p99? | t-digest, HDR histogram | Usually small. HDR has a fixed limit, t-digest has none |
 | Where do copies differ? | Merkle tree | None |
 
 ## Finding things nearby
@@ -61,7 +61,7 @@ A sorted linked list with express lanes: search takes about log(n) steps, withou
 
 <details><summary>Answers</summary>
 
-1. Check the database, because it may be a false positive. "Not taken" needs no lookup at all.
+1. Check the database, because it may be a false positive. "Not taken" needs no lookup to show the name as free. When the account is saved, a unique constraint must still decide, because two people may choose the same name at once.
 2. No, people who return are counted several times. Merge the HyperLogLogs instead.
 3. You miss drivers a few metres away in the next cell.
 

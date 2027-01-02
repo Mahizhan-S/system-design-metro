@@ -1,6 +1,6 @@
 # Testing what almost never happens
 
-**Level:** advanced. **Needs:** [What can go wrong](12b-what-can-go-wrong.md) and chapter 15.
+**Level:** advanced. **Needs:** [What can go wrong](12b-what-can-go-wrong.md) and [Reliability](15-reliability.md).
 
 The worst bugs need three unlikely things in the wrong order. Your tests pass, because they never try that order. With a million requests a day, your users will.
 
@@ -23,7 +23,7 @@ Write yours down first. Safety must hold **always**, even with the network cut. 
 |---|---|---|---|
 | **Property tests** | Make thousands of random inputs, check that the promise holds | Odd inputs | Timing between machines |
 | **Fault injection** | Cut networks, kill and pause real machines | Real behaviour under stress | Rare timing, and failures are hard to repeat |
-| **Model checking** | Write the design in a small language such as TLA+. A program tries **every** order of events | Flaws in the design, before you code | Mistakes in the code itself |
+| **Model checking** | Write the design in a small language such as TLA+. A program tries **every** order of events in a small version of the system | Flaws in the design, before you code | Mistakes in the code itself |
 | **Deterministic simulation** | Run the whole system on one thread, with fake time, network and disks | Rare timing bugs, and **repeats them exactly** | What the fakes do not imitate |
 
 ## Why simulation is special
@@ -48,7 +48,7 @@ You may never write TLA+. The habit is still worth stealing: state the promise, 
 
 1. Liveness. At any moment it may still come true.
 2. Deterministic simulation. You would rerun the seed that failed.
-3. No. The design is right, but the code may not follow it. And the model assumed things about disks and networks that may not hold.
+3. No. The code may not follow the design. The checker also tried only a small version, such as three machines, and the model assumed things about disks and networks that may not hold.
 
 </details>
 

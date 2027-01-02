@@ -75,7 +75,7 @@ One machine also has a ceiling, a price that climbs steeply near that ceiling, a
 
 1. Keep it in memory, and reload it when it changes.
 2. 8 seconds: 1 GB is 8 gigabits.
-3. No. The program is waiting for something else, such as the disk, a lock, or another service. Find out which.
+3. Probably not. The program is most likely waiting for something else, such as the disk, a lock, or another service. But look at each core first: on an 8-core machine, one completely busy core shows as only about 13% in total.
 
 </details>
 

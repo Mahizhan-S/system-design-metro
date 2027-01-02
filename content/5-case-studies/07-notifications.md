@@ -21,7 +21,7 @@ Services -> Notification API -> checks (preferences, limits, duplicates)
                      +-------------+-------------+
                   urgent queue   normal queue   bulk queue
                      |             |              |
-                     +---- workers per channel ---+
+                     +-- own workers per queue and channel --+
                                    |
                      Apple / Google / SMS / email providers
                                    |

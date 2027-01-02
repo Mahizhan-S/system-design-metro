@@ -1,12 +1,12 @@
 # 19. Inside storage engines
 
-**Level:** advanced. **Needs:** chapters 05 and 06.
+**Level:** advanced. **Needs:** [Relational databases](../2-building-blocks/05-relational-databases.md) and [NoSQL and choosing a database](../2-building-blocks/06-nosql-and-choosing-a-database.md).
 
 You will rarely write a storage engine. Knowing how one works tells you why a database is fast at some things and slow at others.
 
 ## The write-ahead log
 
-Updating many places on disk is slow and can be interrupted halfway. So databases first append the change to a **log** and flush it. After a crash, they replay the log. Appending is the cheapest thing a disk does.
+Updating many places on disk is slow and can be interrupted halfway. So databases first append the change to a **log** and flush it. After a crash, they replay the log. Appending is the cheapest way to write to a disk.
 
 `fsync` is the call that forces data to the device. Skipping it makes benchmarks look wonderful and loses data when the power fails. **Group commit** shares one flush among many transactions.
 

@@ -30,7 +30,7 @@ Unique across all machines, 64 bits, roughly ordered by time, 100,000 per second
 
 **Clock goes backwards.** Time correction could produce a repeat. Remember the last timestamp. For a small step back, wait. For a large one, refuse and alert.
 
-**Machine numbers.** Two machines with the same number will collide. Assign them through etcd or ZooKeeper with a lease, and stop issuing IDs if the lease is lost.
+**Machine numbers.** Two machines with the same number will collide. Assign them through etcd or ZooKeeper with a lease, and stop issuing IDs if the lease is lost. Store the last used time beside the number. A machine that takes the number waits until its own clock is past that time.
 
 **Ordering.** IDs from different machines within the same few milliseconds may be out of order. That is fine for sorting a feed, and not for proving which came first.
 

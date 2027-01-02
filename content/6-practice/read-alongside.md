@@ -41,7 +41,7 @@ The ideas have aged well, so an older copy is still worth reading. The numbers a
 | 6. Partitioning | 7, now called Sharding |
 | 7. Transactions | 8 |
 | 8. The Trouble with Distributed Systems | 9 |
-| 9. Consistency and Consensus | 10 |
+| 9. Consistency and Consensus | 10, with distributed transactions now in 8 |
 | 10. Batch Processing | 11 |
 | 11. Stream Processing | 12 |
 | 12. The Future of Data Systems | Mostly 13 and 14 |

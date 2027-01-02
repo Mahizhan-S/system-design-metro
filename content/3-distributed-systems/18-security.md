@@ -1,6 +1,6 @@
 # 18. Security for system designers
 
-**Level:** intermediate. **Needs:** chapters 02 and 04.
+**Level:** intermediate. **Needs:** [Networking and the web](../1-foundations/02-networking-and-the-web.md) and [Designing APIs](../1-foundations/04-designing-apis.md).
 
 Security decisions made late are expensive. You do not need to be a specialist, but every design should answer: who can do what, what is worth stealing, and what happens when one part is broken into?
 
@@ -16,7 +16,7 @@ Broken access control is among the most common serious web flaws and has topped 
 | | Server session | JWT (signed token) |
 |---|---|---|
 | State | Stored on the server | Inside the token |
-| Each request | Look up the session | Check the signature |
+| Each request | Look up the session | Check the signature, expiry, issuer and audience |
 | Revoke | Immediate: delete it | Hard until it expires |
 | Fits | Most web apps | Service-to-service, many services |
 
@@ -28,7 +28,7 @@ In browsers, prefer cookies with `HttpOnly`, `Secure` and `SameSite` over local 
 - **OpenID Connect** adds login on top of it ("Sign in with Google").
 - Do not build your own. Use a well-known provider or library.
 
-Passwords: store only a slow, salted hash made with **Argon2id** or bcrypt. Never plain SHA-256. Offer passkeys or multi-factor login.
+Passwords: store only a slow, salted hash made with **Argon2id**, or scrypt if you cannot use it. bcrypt is for older systems, and it handles only 72 bytes of password. Never plain SHA-256. Offer passkeys or multi-factor login.
 
 Permissions: **RBAC** assigns roles (admin, editor). **ABAC** uses attributes (same department). **ReBAC** uses relationships (can view the folder, so can view the file).
 
@@ -45,11 +45,11 @@ Permissions: **RBAC** assigns roles (admin, editor). **ABAC** uses attributes (s
 |---|---|
 | SQL injection | Parameterised queries |
 | Cross-site scripting (XSS) | Escape output, Content Security Policy |
-| Cross-site request forgery | SameSite cookies, CSRF tokens |
+| Cross-site request forgery | CSRF tokens (often built into your framework), plus SameSite cookies as a second layer |
 | Server-side request forgery | Allow-list addresses, block internal ranges |
 | Credential stuffing | Rate limits, MFA, breached-password checks |
 | Denial of service | CDN, rate limits, cheap early rejection |
-| Dependency compromise | Pin versions, scan, minimise |
+| Dependency compromise | Pin versions, scan, update, minimise |
 
 **SSRF** deserves attention in design: any feature that fetches a URL supplied by a user (previews, webhooks, crawlers) can be pointed at your internal network.
 
@@ -73,7 +73,7 @@ For each design, spend five minutes:
 
 1. What are we protecting?
 2. Where does data cross a trust boundary?
-3. At each crossing: can someone pretend, alter, deny, read, overload or gain rights? (This is **STRIDE**.)
+3. At each crossing: can someone pretend, alter, deny having done it, read, overload or gain rights? (This is **STRIDE**.)
 4. What is the worst outcome, and what limits it?
 
 ## Check yourself
@@ -86,7 +86,7 @@ For each design, spend five minutes:
 
 1. No. The database decrypts for the application, and the attacker is using the application.
 2. They keep access for up to a day. Use short lifetimes with revocable refresh tokens, or a deny list.
-3. SSRF: a user can submit an internal address. Fetch from an isolated network, and check the resolved IP, including after redirects.
+3. SSRF: a user can submit an internal address. Fetch from an isolated network that cannot reach internal systems. Look up the name once, check the IP, and connect to **that same IP**, because a second lookup may give a different answer. Turn redirects off, or repeat the check for each one.
 
 </details>
 

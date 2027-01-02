@@ -33,7 +33,7 @@ WHERE id = :seat
 
 One row changed: it is yours. Because expired holds are treated as available in the query itself, correctness does not depend on a cleanup job running on time.
 
-For several seats, do all in one transaction and always lock in the same order (by ID), or two buyers can deadlock.
+For several seats, use one transaction. First lock the rows in a fixed order (`SELECT ... ORDER BY id FOR UPDATE`), or two buyers can deadlock. Then update them. If fewer rows changed than seats requested, roll back everything.
 
 **Why not a Redis lock with an expiry?** It can work as a fast first filter, but the lock and the seat are then in two systems that may disagree. The database must make the final decision.
 

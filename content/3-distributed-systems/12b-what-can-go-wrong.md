@@ -1,6 +1,6 @@
 # What can go wrong, will
 
-**Level:** advanced. **Needs:** chapters 11 and 12.
+**Level:** advanced. **Needs:** [Replication](11-replication.md) and [Sharding](12-sharding.md).
 
 A program on one computer either works or crashes. Across several, **part** of it can fail, and the rest cannot be sure which part. Before the clever algorithms in the next lesson, meet the three things they defend against.
 
@@ -16,7 +16,7 @@ You send a request. No answer comes. Which happened?
 
 From where you stand, these look exactly the same. So a timeout means "I do not know". It never means "it did not happen".
 
-**How long should a timeout be?** Too short, and you declare healthy machines dead, then add their work to the others, who slow down too. Too long, and users wait. Measure normal response times and set it a little above them, or let it adapt.
+**How long should a timeout be?** Too short, and you declare healthy machines dead, then add their work to the others, who slow down too. Too long, and users wait. Measure response times, including the slow ones (p99), and set it above those, or let it adapt.
 
 ## 2. Clocks lie
 
@@ -62,7 +62,7 @@ When you must spread out, test for these faults on purpose: cut the network, pau
 ## Check yourself
 
 1. A payment call times out. What do you know?
-2. Your logs say the reply arrived 3 ms before the request was sent. How?
+2. Your logs say the request arrived 3 ms before it was sent. How?
 3. Why can a process not simply check whether it was paused?
 
 <details><summary>Answers</summary>

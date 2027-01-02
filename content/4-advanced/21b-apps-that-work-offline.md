@@ -1,6 +1,6 @@
 # Apps that work offline
 
-**Level:** advanced. **Needs:** chapter 11.
+**Level:** advanced. **Needs:** [Replication](../3-distributed-systems/11-replication.md).
 
 Open your notes in a tunnel. Some apps show a spinner. Others simply work, and catch up later. The second kind keeps a real copy of your data **on your device**.
 
@@ -11,7 +11,7 @@ In the usual design, the server owns the data, and the app asks for everything. 
 1. You read and write the copy on your device. No waiting.
 2. A **sync engine** sends your changes in the background, and brings in everyone else's.
 
-Look at it as replication. Every device accepts writes, so this is the multi-leader design from [chapter 11](../3-distributed-systems/11-replication.md), with hundreds of leaders and terrible networks between them. And so you inherit its problem: **conflicts**.
+Look at it as replication. Every device accepts writes, so this is the multi-leader design from [Replication](../3-distributed-systems/11-replication.md), with hundreds of leaders and terrible networks between them. And so you inherit its problem: **conflicts**.
 
 ## Merging two carts
 

@@ -10,7 +10,7 @@
 
 ## Estimates
 
-100 million new links a month is about 39 writes/s. At 100 reads per write, about 3,900 reads/s. Five years is 6 billion links × 500 bytes = 3 TB. **Therefore:** one database with replicas is enough, and a cache handles reads.
+100 million new links a month is about 39 writes/s. At 100 reads per write, about 3,900 reads/s, or about 12,000/s at a 3x peak. Five years is 6 billion links × 500 bytes = 3 TB. **Therefore:** one database with replicas is enough, and a cache handles reads.
 
 ## API and data
 
@@ -21,12 +21,14 @@ GET  /{code}     -> 302 Location: https://...
 
 `links(code PRIMARY KEY, long_url, owner_id, created_at, expires_at)`
 
+`link_clicks(code, day, clicks, PRIMARY KEY (code, day))`
+
 ## Design
 
 ```text
-Browser -> CDN/edge -> LB -> Redirect service -> Cache -> Database
-                                   |
-                                   +--> click events -> Queue -> Analytics
+Browser -> CDN/edge -> LB -> Link service -> Cache -> Database
+                                  |
+                                  +--> click events -> Queue -> Counter -> link_clicks
 ```
 
 ## Deep dives
@@ -41,6 +43,8 @@ Browser -> CDN/edge -> LB -> Redirect service -> Cache -> Database
 
 **Choice:** a counter, with servers taking blocks of 1,000 numbers so they rarely coordinate, then a reversible scramble before encoding to hide the order. Random with a unique constraint is also a good answer.
 
+**Custom names** live in the same table, so a generated code can meet a name that somebody already chose. Keep the unique constraint with every method. If a generated code is taken, use the next one. If a custom name is taken, answer `409 Conflict`.
+
 **Ready-made keys.** Another option is to generate random codes in advance and keep them in a table of unused keys. Creating a link then takes one, with no collisions to check. Two servers must not take the same one, so claim it in a single step:
 
 ```sql
@@ -49,9 +53,20 @@ WHERE code = (SELECT code FROM unused_keys LIMIT 1 FOR UPDATE SKIP LOCKED)
 RETURNING code;
 ```
 
-Each server can claim a thousand at a time. If it crashes, those are lost, and with trillions available that is fine.
+To claim a thousand at a time, `=` is not enough, because it accepts one row only. Use this form:
 
-**Expired links.** A background job removes them, and redirects check the date too, so a late job does no harm. Avoid giving an old code to somebody new: printed links and old emails would suddenly lead to a stranger's page.
+```sql
+WITH claimed AS MATERIALIZED (
+  SELECT code FROM unused_keys LIMIT 1000 FOR UPDATE SKIP LOCKED
+)
+DELETE FROM unused_keys USING claimed
+WHERE unused_keys.code = claimed.code
+RETURNING unused_keys.code;
+```
+
+If the server crashes, its unused keys are lost, and with trillions available that is fine.
+
+**Expired links.** A background job deletes the long URL but keeps the code, marked as expired. Redirects check the date too, so a late job does no harm. Never give an old code to somebody new: printed links and old emails would suddenly lead to a stranger's page.
 
 **Same URL, two people.** Give each their own code. Otherwise one owner's expiry date or deletion breaks the other's link.
 
@@ -65,7 +80,7 @@ Each server can claim a thousand at a time. If it crashes, those are lost, and w
 
 ## Failure
 
-If the cache is down, the database takes 3,900 reads/s by primary key, which it can manage. If analytics is down, redirects must carry on.
+If the cache is down, the database and its replicas take up to 12,000 reads/s by primary key, which they can manage. If analytics is down, redirects must carry on.
 
 ## Push further
 

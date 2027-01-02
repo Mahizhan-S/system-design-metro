@@ -1,6 +1,6 @@
 # Tables, documents or graphs?
 
-**Level:** intermediate. **Needs:** chapter 05.
+**Level:** intermediate. **Needs:** [Relational databases](05-relational-databases.md).
 
 Before choosing a database, choose a **shape**. The shape decides which questions are easy, and which ones hurt for years.
 
@@ -13,7 +13,7 @@ Take a profile page: a name, a home town, and three past jobs.
 **A document** keeps it together:
 
 ```text
-{ "name": "Ana", "town_id": 7,
+{ "name": "Ana", "town": "Porto",
   "jobs": [ {"title": "Baker"}, {"title": "Chef"}, {"title": "Owner"} ] }
 ```
 
@@ -54,7 +54,7 @@ SQL is **declarative**: you describe the answer, and the database picks the rout
 
 ## When links are the question
 
-"Who are friends of friends of Ana, within four steps?" In a graph language it is one line:
+"Who can Ana reach through friends, within four steps?" In a graph language it is one line:
 
 ```text
 MATCH (a:Person {name: 'Ana'})-[:KNOWS*1..4]->(p) RETURN DISTINCT p

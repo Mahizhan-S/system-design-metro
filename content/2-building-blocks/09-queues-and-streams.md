@@ -1,6 +1,6 @@
 # 09. Queues and streams
 
-**Level:** intermediate. **Needs:** chapter 01.
+**Level:** intermediate. **Needs:** [What system design is](../1-foundations/01-what-is-system-design.md).
 
 ## Why put something in between
 
@@ -8,9 +8,12 @@ Without a queue, a signup that sends an email, creates a CRM record and resizes 
 
 ```text
 Before: User -> App -> Email -> CRM -> Resize -> reply      (slow, fragile)
-After:  User -> App -> [queue] -> reply
-                          +--> workers do the rest
+After:  User -> App -> reply                                (fast)
+                 |
+                 +--> [queue] --> workers do the rest
 ```
+
+The app waits until the queue has confirmed the message, and only then replies. Otherwise a crash could lose the work.
 
 A queue gives you **decoupling**, **smoothing** (a spike waits rather than crashing you) and **retries**. It costs you delay, harder debugging, and a user interface that must show "in progress".
 
@@ -32,7 +35,7 @@ Ask: is this a **command** for one worker, or an **event** that several teams ma
 
 1. A **topic** is split into **partitions**, each an append-only file.
 2. Messages with the same **key** go to the same partition, so they stay in order.
-3. Within a **consumer group**, each partition is read by one consumer. So partitions limit parallelism: 12 partitions means at most 12 useful consumers.
+3. Within a **consumer group**, each partition is read by one consumer. So partitions limit parallelism: 12 partitions means at most 12 useful consumers. (Kafka 4.2 and later also offer "share groups", which work more like a queue. They do not have this limit, but they do not keep the order.)
 4. Each group stores its **offset**, its position in each partition.
 5. Partitions are copied to several brokers. With `acks=all` and a minimum of in-sync replicas, an acknowledged message survives a broker failure.
 

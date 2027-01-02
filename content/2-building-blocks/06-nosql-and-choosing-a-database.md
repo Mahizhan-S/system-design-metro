@@ -1,6 +1,6 @@
 # 06. NoSQL and choosing a database
 
-**Level:** intermediate. **Needs:** chapter 05.
+**Level:** intermediate. **Needs:** [Relational databases](05-relational-databases.md).
 
 "NoSQL" is not one thing. It covers several families that each give up something relational databases offer in exchange for a particular strength.
 
@@ -30,7 +30,7 @@ Partition key: (channel_id, time_bucket)   which machine holds it
 Sort key:      message_id, descending      order within the partition
 ```
 
-One query reads one partition, in order, from one machine. The time bucket stops a busy channel growing into one enormous partition. [Discord's design](https://discord.com/blog/how-discord-stores-trillions-of-messages) uses this idea. They also describe how hot partitions hurt them, and how moving from 177 Cassandra nodes to 72 ScyllaDB nodes, along with a service that merges duplicate requests, improved latency.
+One query reads one partition, in order, from one machine. In a quiet channel the newest bucket may hold fewer than 50, so the app then asks the bucket before it. The time bucket stops a busy channel growing into one enormous partition. [Discord's design](https://discord.com/blog/how-discord-stores-trillions-of-messages) uses this idea. They also describe how hot partitions hurt them, and how moving from 177 Cassandra nodes to 72 ScyllaDB nodes, along with a service that merges duplicate requests, improved latency.
 
 What you give up: "all messages by this user" is a different query, so it needs a second table that you write to as well.
 
@@ -81,7 +81,7 @@ Then:
 <details><summary>Answers</summary>
 
 1. Key-value or document by user ID suits it, as the cart is read and written whole. A relational table is equally fine at normal scale.
-2. Updates are not immediately searchable, it lacks multi-document transactions, and index changes require rebuilding from another source.
+2. Updates are not immediately searchable, it lacks multi-document transactions, and changing the type of an existing field usually means building a new index and copying everything into it.
 3. A secondary index keyed by `customer_id` and date, which is updated asynchronously for global indexes, or redesign the key so a customer's orders share a partition.
 
 </details>

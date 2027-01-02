@@ -15,7 +15,7 @@
 ```text
 Checkout -> Payment service -> Payments DB + outbox
                  |                       |
-                 v                       +--> events -> orders, email
+                 v                       +--> events -> ledger, orders, email
           Provider (cards)
                  |
                  +--> webhooks -> verify signature -> Payment service
@@ -31,7 +31,7 @@ Ledger (double entry)  <--- nightly reconciliation ---> provider's files
 2. Call the provider with **the same key**.
 3. Save the result.
 
-If you crash between 2 and 3, a recovery job finds old PROCESSING payments and asks the provider what happened. See [chapter 14](../3-distributed-systems/14-transactions-and-idempotency.md).
+If you crash between 2 and 3, a recovery job finds old PROCESSING **and UNKNOWN** payments and asks the provider what happened. See [Transactions across services, and idempotency](../3-distributed-systems/14-transactions-and-idempotency.md).
 
 **Webhooks** may be repeated, late, out of order or faked. Check the signature, save the raw event, ignore IDs already seen, and only allow valid state changes.
 
@@ -39,11 +39,17 @@ If you crash between 2 and 3, a recovery job finds old PROCESSING payments and a
 
 | Account | Amount |
 |---|---|
-| Customer payments receivable | +100.00 |
+| Receivable from the card provider | +100.00 |
 | Owed to seller | −97.00 |
 | Our fee revenue | −3.00 |
 
+Plus means what we have or are owed. Minus means where it came from: what we owe others, or what we earned. So a minus beside revenue is normal.
+
 Entries are never edited. Corrections are new entries. Balances are sums, perhaps cached. If the total is not zero, you know there is a bug.
+
+Write the entries from the outbox, with a unique key per payment and movement, so that a repeat adds nothing. A zero total does not prove that all is well: entries written twice also sum to zero. Reconciliation finds those.
+
+**Paying sellers** is a second movement with the same rules: save it first, send a key, and treat a timeout as unknown. Entries: Owed to seller +97.00, Our bank account −97.00.
 
 **Money.** Integer minor units plus a currency code. Not all currencies have two decimals: the yen has none.
 

@@ -1,6 +1,6 @@
 # 02. Networking and the web
 
-**Level:** beginner. **Needs:** chapter 01.
+**Level:** beginner. **Needs:** [What system design is](01-what-is-system-design.md).
 
 ## What happens when you open a web page
 
@@ -33,7 +33,7 @@ An address finds the machine. A **port** finds the program on it: 443 for HTTPS,
 
 ## DNS
 
-DNS is a hierarchy of caches: browser, operating system, resolver, then the root, `.example`, and authoritative servers. Each answer has a **TTL** (time to live).
+A lookup first checks caches: browser, operating system, then a resolver. If none has the answer, the resolver asks the real sources in order: a root server, the `.example` servers, then the authoritative server for the domain. Each answer has a **TTL** (time to live), which says how long it may be cached.
 
 In `api.shop.example`, `example` is the **top-level domain**, `shop` is the part you register through a **registrar**, and `api` is a **subdomain** you create freely. Common records:
 

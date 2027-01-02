@@ -1,6 +1,6 @@
 # 08. Load balancing, proxies and CDNs
 
-**Level:** intermediate. **Needs:** chapters 01 and 02.
+**Level:** intermediate. **Needs:** [What system design is](../1-foundations/01-what-is-system-design.md) and [Networking and the web](../1-foundations/02-networking-and-the-web.md).
 
 ## What a load balancer does
 
@@ -25,7 +25,7 @@ With HTTP/2 or gRPC, one connection carries many requests. A layer 4 balancer ch
 - **Weighted:** bigger servers get more. Also used for gradual releases.
 - **Least connections:** good when request durations vary.
 - **Power of two choices:** pick two at random and use the less busy. Nearly as good as knowing everything, and avoids every balancer rushing to the same idle server.
-- **Consistent hashing:** the same key goes to the same server. Useful for caches. See [chapter 12](../3-distributed-systems/12-sharding.md).
+- **Consistent hashing:** the same key goes to the same server. Useful for caches. See [Sharding](../3-distributed-systems/12-sharding.md).
 
 One trap: a broken server that returns errors instantly looks the least busy and attracts **more** traffic. Count errors as well as load.
 

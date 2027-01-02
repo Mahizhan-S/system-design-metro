@@ -1,6 +1,6 @@
 # Which came first?
 
-**Level:** advanced. **Needs:** [What can go wrong](12b-what-can-go-wrong.md) and chapter 13.
+**Level:** advanced. **Needs:** [What can go wrong](12b-what-can-go-wrong.md) and [Consistency and consensus](13-consistency-and-consensus.md).
 
 Clocks on different machines disagree. Yet systems must know that the question came before the answer. The trick is to stop asking "what time was it?" and ask "**what did you already know?**"
 
@@ -25,17 +25,17 @@ If neither could have known about the other, they are **concurrent**. This has n
 
 Play with it above. Without rule 2, a reply can get a smaller number than its question.
 
-**A version vector** keeps a count for every machine. If one vector is ahead somewhere and behind nowhere, it is newer. If each is ahead somewhere, the two events were concurrent, and someone must merge them.
+**A version vector** (a close relative of the vector clock) keeps a count for every machine. If one vector is ahead somewhere and behind nowhere, it is newer. If each is ahead somewhere, the two events were concurrent, and someone must merge them.
 
 ## Numbers are not enough
 
-Two people ask for the username `ana` at once. Lamport clocks can tell you **later** who was first. But a server must answer now, and a smaller number might still be on its way from a machine it cannot reach.
+Two people ask for the username `star` at once. Lamport clocks, with a rule for ties, can give an order that everyone agrees on **later**. But a server must answer now, and a smaller number might still be on its way from a machine it cannot reach.
 
 It needs to know that the order is **final**. That takes one shared list which everyone reads in the same order, where nothing is ever slipped in before what you have seen. Books call this *total order broadcast*. You can call it a **log**.
 
 With such a log, usernames are easy:
 
-1. Append "I claim `ana`".
+1. Append "I claim `star`".
 2. Read the log until your own line comes back.
 3. Was yours the first claim? It is yours. If not, sorry.
 

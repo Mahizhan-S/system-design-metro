@@ -1,6 +1,6 @@
 # When transactions collide
 
-**Level:** intermediate. **Needs:** chapter 05.
+**Level:** intermediate. **Needs:** [Relational databases](05-relational-databases.md).
 
 Each transaction can be correct alone and still do damage when two run at once. These bugs pass every test on your laptop, then appear on the busiest day of the year.
 
@@ -50,11 +50,11 @@ The first is strict, the second is pessimistic, the third is optimistic. Optimis
 1. Look up your database's default level. Few teams know theirs.
 2. Put rules into the database where you can: a unique constraint cannot be raced.
 3. Prefer one atomic statement to "read, think, write".
-4. For rules across several rows, use serializable, or lock the rows you counted with `FOR UPDATE`.
+4. For rules across several rows, use serializable, or lock the rows first with `FOR UPDATE` and then count them. PostgreSQL does not allow `FOR UPDATE` directly on a `count(*)`, so count over a subquery: `SELECT count(*) FROM (SELECT 1 FROM shifts WHERE day = '2027-01-01' AND on_call FOR UPDATE) s;`
 5. With snapshot or serializable, **write the retry**. A cancelled transaction is normal there, not an error to show the user.
 6. Keep transactions short, and never wait for a person or another service inside one.
 
-`FOR UPDATE` has a gap. It locks rows that exist. "No booking exists at 10:00" has no row to lock, which is called a **phantom**. Use a unique or exclusion constraint there.
+`FOR UPDATE` has a gap. It locks rows that exist. "No booking exists at 10:00" has no row to lock, so another transaction can still add one. Such a new row is called a **phantom**. Use a unique constraint there, or in PostgreSQL an exclusion constraint.
 
 ## Check yourself
 

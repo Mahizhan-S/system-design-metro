@@ -2,7 +2,7 @@
 
 **Difficulty:** hard. **The hard part:** promising that a message is safe, and meaning it.
 
-Read [chapter 9](../2-building-blocks/09-queues-and-streams.md) first. Here you build what it uses.
+Read [Queues and streams](../2-building-blocks/09-queues-and-streams.md) first. Here you build what it uses.
 
 ## Requirements
 
@@ -69,9 +69,9 @@ For this volume, choose the log. Cut it into segment files of about 1 GB, and de
 
 **Broker dies.** The control plane picks a new leader from copies that are fully up to date. If none is left, choose: wait (safe) or accept an older copy (available, but loses messages). Make this an explicit setting, and default to safe.
 
-**One huge topic.** Divide it into partitions by key. Order holds within a partition only, and one very popular key still fits on a single leader.
+**One huge topic.** Divide it into partitions by key. Order holds within a partition only, and one very popular key still goes to a single leader, and can overload it.
 
-**Noisy neighbours.** One team replaying a week of history can fill the disks' capacity. Set limits per client.
+**Noisy neighbours.** One team replaying a week of history can use up the disks' reading speed, and slow everyone else. Set limits per client.
 
 ## Metrics
 

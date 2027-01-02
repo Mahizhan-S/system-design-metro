@@ -1,6 +1,6 @@
 # 17. Running systems in production
 
-**Level:** intermediate to advanced. **Needs:** chapter 15.
+**Level:** intermediate to advanced. **Needs:** [Reliability](15-reliability.md).
 
 A design is not finished until you can say how you will know it is broken, and how you will change it safely.
 

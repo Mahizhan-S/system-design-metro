@@ -1,6 +1,6 @@
 # 10. Files and search
 
-**Level:** intermediate. **Needs:** chapters 05 and 08.
+**Level:** intermediate. **Needs:** [Relational databases](05-relational-databases.md) and [Load balancing, proxies and CDNs](08-load-balancing-and-cdn.md).
 
 ## Three kinds of storage
 
@@ -21,13 +21,13 @@ Do not pass files through your app servers:
 
 ```text
 1. Client -> App:      "I want to upload a 2 GB video"
-2. App -> Client:      signed upload URL, valid for 15 minutes
+2. App -> Client:      signed upload URLs, one per part, valid for 15 minutes
 3. Client -> Storage:  uploads directly, in parallel parts
 4. Storage -> Queue:   "object created" event
 5. Worker:             check, scan, transcode, mark as ready
 ```
 
-- **Multipart upload** means a failed part is retried, not the whole file.
+- **Multipart upload** means a failed part is retried, not the whole file. When all parts are there, one last "complete" call joins them, and only then does the "object created" event fire.
 - Trust the storage event, not the client saying "I finished".
 - Check type and size on the server. Scan anything other users will download.
 - Delete abandoned uploads with a lifecycle rule.
@@ -45,7 +45,7 @@ Neither protects against deleting the wrong thing. That needs **backups**, versi
 
 ## Search
 
-`WHERE body LIKE '%phone%'` reads every row, and cannot rank results or handle "phones".
+`WHERE body LIKE '%phone%'` normally reads every row and cannot rank the results. It also matches letters, not words: it finds "headphones", and a search for "phones" misses "phone".
 
 A search engine builds an **inverted index**:
 
@@ -53,6 +53,7 @@ A search engine builds an **inverted index**:
 doc 1: "cheap phone case"      cheap -> [1]
 doc 2: "phone charger"         phone -> [1, 2]
                                case  -> [1]
+                               charger -> [2]
 ```
 
 Text is analysed first: split into words, lowercased, reduced to stems. A query for "cheap phone" intersects or merges the lists, then ranks the results, commonly with **BM25**. It favours rare words and repeated words, and adjusts for document length.
@@ -71,7 +72,7 @@ The database is the truth. The index is a copy that can be rebuilt, and is a few
 
 ## Sharded search
 
-Documents are spread over shards, so a query goes to **all** of them and results are merged. The slowest shard sets the speed. Deep pages are expensive: for page 1,000, every shard must return its top 10,000 results. Use cursors and cap the depth.
+Documents are spread over shards, so a query goes to **all** of them and results are merged. The slowest shard sets the speed. Deep pages are expensive: for page 1,000 with 10 results per page, every shard must return its top 10,000 results. Use cursors and cap the depth.
 
 ## Check yourself
 

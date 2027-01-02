@@ -1,6 +1,6 @@
 # 26. Decisions, risk and people
 
-**Level:** advanced. **Needs:** chapter 24.
+**Level:** advanced. **Needs:** [Thinking like an architect](24-thinking-like-an-architect.md).
 
 > **Source.** The decision traps and risk storming come from *Fundamentals of Software Architecture*, 2nd edition (Richards and Ford). ADRs were introduced by Michael Nygard. The wording and examples are my own.
 
@@ -52,7 +52,7 @@ Check:    Alert when the oldest unpublished row is over 60 seconds old.
 
 1. **Alone:** each person marks risks on the diagram. Working separately matters, or the first speaker sets everyone's opinion.
 2. **Together:** compare. The interesting places are where people **disagree**: one person says 1 and another says 9 because they know something.
-3. **Reduce:** change the design, and price it. "This removes the risk for $20,000 a year" is a choice the business can make.
+3. **Reduce:** change the design, and price it. "A second cache costs $300 a month, and cuts this risk from 9 to 3" is a choice the business can make.
 
 Invite senior developers, not only architects.
 

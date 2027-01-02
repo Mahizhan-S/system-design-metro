@@ -1,6 +1,6 @@
 # How slow is slow?
 
-**Level:** beginner to intermediate. **Needs:** chapter 03.
+**Level:** beginner to intermediate. **Needs:** [Numbers and estimation](03-numbers-and-estimation.md).
 
 "The site is fast" means nothing until you say: for whom, how often, and under how much traffic. This lesson is about measuring speed without fooling yourself.
 
@@ -72,6 +72,6 @@ If doubling the traffic needs double the machines, that is **linear**, and good.
 
 </details>
 
-**Go deeper:** [The Tail at Scale](https://research.google/pubs/the-tail-at-scale/) (free, short), [HdrHistogram](https://www.hdrhistogram.org/), and the chapter on nonfunctional requirements in *Designing Data-Intensive Applications*, which shaped this lesson.
+**Go deeper:** [The Tail at Scale](https://research.google/pubs/the-tail-at-scale/) (free, short), [HdrHistogram](https://www.hdrhistogram.org/), and chapter 2 (Defining Nonfunctional Requirements) of *Designing Data-Intensive Applications*, 2nd edition, which shaped this lesson. In the first edition, read chapter 1.
 
 **Next:** [04. Designing APIs](04-designing-apis.md)

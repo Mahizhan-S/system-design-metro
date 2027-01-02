@@ -1,6 +1,6 @@
 # 04. Designing APIs
 
-**Level:** beginner. **Needs:** chapter 02.
+**Level:** beginner. **Needs:** [Networking and the web](02-networking-and-the-web.md).
 
 An API is a promise. Databases and code can be replaced quietly, but once other people call your API, changing it breaks them.
 
@@ -37,7 +37,7 @@ POST   /v1/orders/o_123/cancel  an action that is not simple CRUD
 
 ## Pagination
 
-**Offset:** `?limit=20&offset=10000`. Easy, and lets you jump to page 500. But the database reads and discards 10,000 rows, and if items are added while someone is paging, they see duplicates or miss items.
+**Offset:** `?limit=20&offset=10000`. Easy, and lets you jump straight to page 501. But the database reads and discards 10,000 rows, and if items are added or deleted while someone is paging, they see duplicates or miss items.
 
 **Cursor:** `?limit=20&after=<opaque cursor>`. The cursor encodes the last item seen, and the query becomes:
 
@@ -48,7 +48,7 @@ ORDER BY created_at DESC, id DESC
 LIMIT 20;
 ```
 
-With a matching index, this is equally fast at any depth. The `id` breaks ties between equal timestamps. Use cursors for feeds and large lists.
+In PostgreSQL, with an index on `(created_at, id)`, this is equally fast at any depth. MySQL accepts the same query but does not use the index well for it, so there write `WHERE created_at <= :last_created_at AND (created_at < :last_created_at OR id < :last_id)`. The `id` breaks ties between equal timestamps. Use cursors for feeds and large lists.
 
 ## Idempotency keys
 
@@ -59,7 +59,7 @@ POST /v1/charges
 Idempotency-Key: 7f9c-...      (made by the client, one per user intention)
 ```
 
-The server stores the key with the result, in the same transaction as the work. On a repeat, it returns the stored result. Details and edge cases are in [chapter 14](../3-distributed-systems/14-transactions-and-idempotency.md), and Stripe explains its approach [here](https://stripe.com/blog/idempotency).
+The server stores the key with the result. If the work is only in your own database, do both in the same transaction. If you call an outside payment provider, that is not possible, so pass the key on to the provider too. On a repeat, the server returns the stored result. Details and edge cases are in [Transactions across services, and idempotency](../3-distributed-systems/14-transactions-and-idempotency.md), and Stripe explains its approach [here](https://stripe.com/blog/idempotency).
 
 ## Slow operations
 
@@ -70,7 +70,7 @@ POST /v1/exports          -> 202 Accepted  { "id": "x_1", "status": "pending" }
 GET  /v1/exports/x_1      -> { "status": "done", "url": "..." }
 ```
 
-Clients poll, or you call their **webhook**. Webhooks may arrive twice or out of order, so sign them, give each an event ID, and tell receivers to ignore duplicates.
+Clients poll, or you call their **webhook**. Sign webhooks, so that receivers can check they really come from you. They may also arrive twice or out of order. So give each an event ID and a time, and tell receivers to ignore duplicates and to fetch the current state when order matters.
 
 ## Changing an API safely
 

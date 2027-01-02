@@ -29,7 +29,7 @@ Watch:   Player -> API (details, signed URLs)                 |
 
 **Transcoding.** Split the video into pieces and process them in parallel, so an hour-long film takes minutes. Each step is a repeatable job with saved progress, run by a workflow engine. Use cheap interruptible machines. Publish low quality first so the video is available sooner.
 
-**How many workers?** Use [Little's law](../1-foundations/03-numbers-and-estimation.md). 1 million uploads a day is about 12 a second. If each needs 10 minutes of one worker's time, then 12 × 600 = about 7,000 workers are busy at any moment, and more at peak. With only 12 × 60 workers, the queue would grow all day and never recover.
+**How many workers?** Use [Little's law](../1-foundations/03-numbers-and-estimation.md). 1 million uploads a day is about 12 a second. If each needs 10 minutes of one worker's time, then 12 × 600 = about 7,000 workers are busy at any moment, and more at peak. With only 700 workers, a tenth of that, the queue would grow all day and never recover.
 
 **Codecs.** AV1 and HEVC save bandwidth over H.264 and take more computing to encode. Use them for videos many people watch, where the saving repays the effort.
 

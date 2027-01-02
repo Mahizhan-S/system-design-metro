@@ -1,6 +1,6 @@
 # 11. Replication
 
-**Level:** intermediate. **Needs:** chapter 05.
+**Level:** intermediate. **Needs:** [Relational databases](../2-building-blocks/05-relational-databases.md).
 
 Replication keeps the same data on several machines, for three reasons: to survive failures, to serve more reads, and to be closer to users. Copying is easy. **Changing** data that has copies is the hard part.
 
@@ -35,7 +35,7 @@ An asynchronous follower is behind, usually by milliseconds and sometimes by min
 
 | The leader sends | Good | Careful |
 |---|---|---|
-| The SQL statements | Small | `NOW()` and `RAND()` give different answers on each copy |
+| The SQL statements | Small | functions such as `RAND()` or `UUID()` can give a different answer on each copy |
 | The storage engine's own log | Exact | Leader and follower usually need the same major version |
 | Changed rows (a **logical** log) | Versions may differ, so you can upgrade without stopping | A large update sends many rows |
 
@@ -54,7 +54,7 @@ Take a snapshot and note its exact position in the log. Copy it to the new machi
 
 Step 4 fails as **split brain**: two leaders both accept writes and the data diverges. Protection comes from majority voting, and **fencing**, where each leader has a rising number and storage rejects anything with an older one.
 
-GitHub's [2018 incident](https://github.blog/news-insights/company-news/oct21-post-incident-analysis/) is a good study. A 43-second network break triggered a cross-country failover, and repairing the differences took about a day.
+GitHub's [2018 incident](https://github.blog/news-insights/company-news/oct21-post-incident-analysis/) is a good study. A 43-second network break triggered a cross-country failover. Service was degraded for just over 24 hours, and some writes still had to be reconciled afterwards.
 
 ## Multiple leaders
 

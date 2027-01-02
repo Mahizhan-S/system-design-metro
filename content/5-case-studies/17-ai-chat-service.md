@@ -2,7 +2,7 @@
 
 **Difficulty:** hard. **The hard part:** scarce GPUs, long requests and limited memory.
 
-Read [chapter 23](../4-advanced/23-ai-systems.md) first.
+Read [Designing AI systems](../4-advanced/23-ai-systems.md) first.
 
 ## Requirements
 
@@ -12,7 +12,7 @@ Read [chapter 23](../4-advanced/23-ai-systems.md) first.
 
 ## Estimates
 
-100 million messages a day is about 1,160/s. At 500 output tokens, that is 580,000 tokens/s on average and about 1.7 million at a 3x peak. If one GPU server produces 10,000 tokens/s (an assumption: measure your model and hardware), you need about 170 at peak, plus spare. **Therefore:** GPU efficiency is the main cost, and everything else is small.
+100 million messages a day is about 1,160/s. At 500 output tokens, that is 580,000 tokens/s on average and about 1.7 million at a 3x peak. If one GPU server produces 10,000 tokens/s (an assumption: measure your model and hardware), you need about 170 at peak, plus spare. This counts output only. Input is often several times larger, because each turn sends the history again. Reading it is cheaper per token, and prefix caching removes much of it, but measure it too. **Therefore:** GPU efficiency is the main cost, and everything else is small.
 
 ## Design
 
@@ -33,7 +33,7 @@ Client <--SSE-- Chat service --> Conversations DB
 
 **Queueing.** When demand exceeds GPUs, paid users go first, with a guaranteed minimum for free ones. Show that they are waiting, limit the queue, and consider a smaller model at peak.
 
-**Long conversations.** Each turn sends the whole history, so cost grows with each message. Summarise or drop the oldest parts, and keep the start fixed so caching works.
+**Long conversations.** Each turn sends the whole history, so cost grows with each message. Summarise or drop the oldest parts, but rarely and in large steps: each cut empties the cache from that point on. Keep the system prompt at the start unchanged.
 
 **Scaling.** New GPU servers take minutes to load large models, and capacity may not be available. Keep spare, scale on queue time and not GPU utilisation, and schedule batch work in quiet hours.
 

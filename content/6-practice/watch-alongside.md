@@ -32,7 +32,7 @@ Good order: step through the animated diagram, watch the video, then read the le
 
 ## System Design Interview
 
-Design each one yourself for 30 minutes first.
+Design each one yourself for 30 minutes first. This table follows the older video course, which NeetCode now marks as deprecated: [System Design Interview](https://neetcode.io/courses/system-design-interview/0). A newer course has the same name and different questions.
 
 | Video | Station | Compare with the lesson |
 |---|---|---|

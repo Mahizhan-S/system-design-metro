@@ -34,7 +34,7 @@ Editors <--WebSocket--> Document server (one owner per document)
 
 ## Deep dives
 
-**One owner per document.** Route all its editors to the same server, by consistent hashing plus a lease. It puts operations in order, in memory. If it fails, another takes over by loading the last snapshot and replaying the log. A fencing token prevents two owners.
+**One owner per document.** Route all its editors to the same server, by consistent hashing plus a lease. It puts operations in order, in memory. If it fails, another takes over by loading the last snapshot and replaying the log. An old owner may wake up and still believe it is in charge, so the log rejects writes that carry an older fencing token.
 
 **Save before confirming.** Append to the log, then acknowledge. Group several operations to keep it fast.
 

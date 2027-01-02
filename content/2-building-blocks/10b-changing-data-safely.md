@@ -1,6 +1,6 @@
 # Changing data without breaking it
 
-**Level:** intermediate. **Needs:** chapters 04 and 09.
+**Level:** intermediate. **Needs:** [Designing APIs](../1-foundations/04-designing-apis.md) and [Queues and streams](09-queues-and-streams.md).
 
 Your code changes every week. Your data stays for years. So at any moment, old code meets new data, and new code meets old data. This lesson is about making those meetings boring.
 
@@ -27,7 +27,7 @@ There is a trap even then. Old code reads a record with a new field, changes som
 
 ## Why field numbers matter
 
-Protocol Buffers does not store names. It stores numbers:
+The binary format of Protocol Buffers does not store names. It stores numbers:
 
 ```text
 message User {
@@ -38,7 +38,7 @@ message User {
 }
 ```
 
-- Rename a field: fine, since only the number is stored.
+- Rename a field: fine in the normal binary format, since only the number is stored. Not fine if you also send it as JSON, which uses the names.
 - Add a field with a new number: fine. Old code skips it, and new code sees an empty value in old data.
 - Remove a field: fine, if you **reserve** its number.
 - Reuse a number: old data is now read as something else. Nothing crashes. It is simply wrong.
@@ -55,7 +55,7 @@ Some tools make calling another service look like calling a function. It is not 
 
 - It may **time out**, and then you do not know whether it happened.
 - Trying again may do it twice.
-- It is thousands of times slower, and its speed varies.
+- It is up to 100,000 times slower, and its speed varies.
 - Both sides may run different versions, in different languages.
 
 So let the difference show in your code: a timeout, a retry rule and a clear failure path. And do not pass huge objects as if they were free.
@@ -71,7 +71,7 @@ Renaming a column in one step breaks every server still running the old code. So
 5. Stop writing the old one.
 6. **Contract:** drop it, once you are sure.
 
-Slow, dull, and possible to stop or undo until the last step.
+Slow and dull, but you can stop at any step. Going back is easy until step 5. After that, the old column is out of date, so you must copy the data back first.
 
 ## Check yourself
 

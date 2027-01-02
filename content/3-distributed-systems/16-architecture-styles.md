@@ -1,6 +1,6 @@
 # 16. Architecture styles
 
-**Level:** intermediate to advanced. **Needs:** chapters 04, 09 and 14.
+**Level:** intermediate to advanced. **Needs:** [Designing APIs](../1-foundations/04-designing-apis.md), [Queues and streams](../2-building-blocks/09-queues-and-streams.md) and [Transactions across services, and idempotency](14-transactions-and-idempotency.md).
 
 ## Monolith, modular monolith, microservices
 
@@ -19,7 +19,7 @@ Microservices mostly solve an **organisational** problem: many teams blocking ea
 
 ### Drawing the boundaries
 
-Split by **business capability** (orders, billing, catalogue), not by technical layer (a "database service") or by noun. Good signs:
+Split by **business capability** (orders, billing, catalogue), not by technical layer (a "database service"), and not one service per database table. Good signs:
 
 - Most changes touch one service.
 - Each service **owns its data**. Others ask through its API or events, never its tables.
@@ -62,7 +62,7 @@ Serving many business customers from one system:
 | Schema per tenant | Middle | Middle | Hundreds of customers |
 | Database per tenant | Highest | Highest | Few, large or regulated customers |
 
-In shared tables, a forgotten `WHERE tenant_id = ?` leaks data. Enforce it centrally, for example with PostgreSQL row-level security. Add limits per tenant to control **noisy neighbours**.
+In shared tables, a forgotten `WHERE tenant_id = ?` leaks data. Enforce it centrally, for example with PostgreSQL row-level security. Connect as a user that does not own the tables, because owners skip these rules by default. Add limits per tenant to control **noisy neighbours**.
 
 ## Replacing an old system
 

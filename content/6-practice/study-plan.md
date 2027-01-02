@@ -4,12 +4,12 @@ Based on about 7 hours a week. Halve or double the pace as you like, but keep th
 
 | Weeks | Read | Do |
 |---|---|---|
-| 1 to 2 | Part 1 | Every estimate by hand. Lab 1 |
-| 3 to 5 | Part 2 | Labs 2, 3 and 4. Play with the cache and queue simulators |
-| 6 to 9 | Part 3 | Labs 5 and 6. Start DDIA if you have it, with [this chapter guide](read-alongside.md). Kleppmann's lectures |
-| 10 to 12 | Part 4 and the Architect line | Lab 8. Papers 1 to 4 |
-| 13 to 18 | The method, then 3 cases a week | 30 minutes alone **before** reading each |
-| 19 onward | Papers 5 to 12 | One lab from Level 3. Mock interviews |
+| 1 to 2 | Foundations | Every estimate by hand. Lab 1 |
+| 3 to 5 | Building blocks | Labs 2, 3 and 4. Play with the cache and queue simulators |
+| 6 to 9 | Distributed systems | Labs 5 and 6. Start DDIA if you have it, with [this chapter guide](read-alongside.md). Kleppmann's lectures |
+| 10 to 12 | Advanced and Architect | Lab 8. Papers 1 to 4 |
+| 13 to 19 | The method, then 3 cases a week | 30 minutes alone **before** reading each |
+| 20 onward | Papers 5 to 12 | Lab 7, then one lab from Level 3. Mock interviews |
 
 ## A single study session
 
@@ -23,8 +23,8 @@ Prefer videos? [Watch alongside](watch-alongside.md) shows which one fits each s
 
 ## If you have only 4 weeks before an interview
 
-- **Week 1:** chapters 03, 05, 07, 09 and 12, and [When transactions collide](../2-building-blocks/05b-when-transactions-collide.md).
-- **Week 2:** chapters 11, 13, 14 and 15, then the method.
+- **Week 1:** [Numbers and estimation](../1-foundations/03-numbers-and-estimation.md), [Relational databases](../2-building-blocks/05-relational-databases.md), [Caching](../2-building-blocks/07-caching.md), [Queues and streams](../2-building-blocks/09-queues-and-streams.md), [Sharding](../3-distributed-systems/12-sharding.md) and [When transactions collide](../2-building-blocks/05b-when-transactions-collide.md).
+- **Week 2:** [Replication](../3-distributed-systems/11-replication.md), [Consistency and consensus](../3-distributed-systems/13-consistency-and-consensus.md), [Transactions across services](../3-distributed-systems/14-transactions-and-idempotency.md), [Reliability](../3-distributed-systems/15-reliability.md), then [the method](../5-case-studies/00-the-method.md).
 - **Week 3:** URL shortener, rate limiter, news feed, chat, ticket booking.
 - **Week 4:** payments, ride hailing, video, and at least 4 spoken mock interviews.
 

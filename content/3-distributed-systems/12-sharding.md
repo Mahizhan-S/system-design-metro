@@ -1,6 +1,6 @@
 # 12. Sharding
 
-**Level:** intermediate to advanced. **Needs:** chapter 11.
+**Level:** intermediate to advanced. **Needs:** [Replication](11-replication.md).
 
 Replication puts the **same** data on many machines. Sharding (partitioning) puts **different** data on each. You need it when writes or storage outgrow one machine. Most large systems use both: each shard has its own replicas.
 
@@ -32,7 +32,7 @@ With 4 shards, a key lives at `hash % 4`. Add a fifth and it becomes `hash % 5`.
 
 Place servers on a circle. A key belongs to the first server clockwise from it. Adding a server takes keys only from its neighbour, so about 1/N of them move.
 
-With few servers the gaps are uneven, so each server gets many points on the circle (**virtual nodes**). That evens the load, and spreads a dead server's work over everyone.
+With few servers the gaps are uneven, so each server gets many points on the circle (**virtual nodes**). That evens the load: a new server takes a little from everyone, and a dead server's work is spread over everyone.
 
 ```python
 import bisect, hashlib
@@ -107,7 +107,7 @@ A good hash does not help if **one key** is hot, such as a celebrity.
 ## Crossing shards
 
 - **Queries** go to all shards and merge (scatter-gather). The slowest sets the speed.
-- **Transactions** need two-phase commit or sagas, in [chapter 14](14-transactions-and-idempotency.md).
+- **Transactions** need two-phase commit or sagas, in [Transactions across services, and idempotency](14-transactions-and-idempotency.md).
 - **Unique IDs** cannot come from one counter. See [the ID generator](../5-case-studies/03-unique-id-generator.md).
 - **Secondary indexes** are local (fast to write, reads ask every shard) or global (fast to read, writes touch another shard and may lag).
 

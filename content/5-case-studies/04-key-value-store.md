@@ -2,7 +2,7 @@
 
 **Difficulty:** hard. **The hard part:** staying available and sensible while machines fail.
 
-This combines chapters 11, 12, 13 and 19, following the [Dynamo paper](https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf).
+This combines [Replication](../3-distributed-systems/11-replication.md), [Sharding](../3-distributed-systems/12-sharding.md), [Consistency and consensus](../3-distributed-systems/13-consistency-and-consensus.md) and [Inside storage engines](../4-advanced/19-storage-engines.md), following the [Dynamo paper](https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf).
 
 ## Requirements
 
@@ -21,9 +21,9 @@ This combines chapters 11, 12, 13 and 19, following the [Dynamo paper](https://w
 | Who is alive? | Gossip |
 | Storing on disk | LSM tree |
 
-**Write:** any node can coordinate. It sends the write to the 3 nodes that own the key, and answers once W confirm.
+**Write:** any node can coordinate. It sends the write to the 3 nodes that own the key, and answers once W confirm. If an owner is down, the next healthy node on the ring takes its place and may count towards W (a **sloppy quorum**). This keeps writes working.
 
-**Read:** ask the owners, wait for R, return the newest, and repair any that are behind.
+**Read:** ask the owners, wait for R, return the newest, and repair any that are behind. If two versions are concurrent, neither is newest: return both, or let the last write win.
 
 ## Deep dives
 
@@ -35,9 +35,11 @@ This combines chapters 11, 12, 13 and 19, following the [Dynamo paper](https://w
 | 2 | 2 | Overlap. Survives one failure |
 | 1 | 3 | Fast reads. One dead node blocks writes |
 
+The overlap is certain only when the real owners answer. With stand-in nodes, a read can miss the newest write for a while. That is the price of "always writable".
+
 **Conflicts.** A network split lets two clients change the same cart. Version vectors reveal that neither came first. Dynamo returned both and let the shop merge them, so nothing added was lost, though deleted items could reappear. Last write wins is simpler and drops one.
 
-**Gossip.** Each second, every node swaps what it knows with a random other node. News reaches all of them in about log(N) rounds with no central registry. A node is *suspected* before being declared dead.
+**Gossip.** Each second, every node swaps what it knows with a random other node. News reaches all of them in a few rounds, and that number grows only with the logarithm of the cluster size. There is no central registry. A node is *suspected* before being declared dead.
 
 **Hot keys.** Hashing does not help one popular key. Cache it in front.
 

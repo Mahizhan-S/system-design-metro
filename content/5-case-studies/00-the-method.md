@@ -37,7 +37,7 @@ Go through the features one at a time, tracing each request aloud. Begin simple,
 
 ### 5. Deep dives
 
-Find what is hard about **this** system. There are usually one or two things:
+Find what is hard about **this** system. There are usually two or three things:
 
 | System | The hard part |
 |---|---|

@@ -1,6 +1,6 @@
 # 05. Relational databases
 
-**Level:** beginner to intermediate. **Needs:** Part 1. Basic SQL helps.
+**Level:** beginner to intermediate. **Needs:** the Foundations line. Basic SQL helps.
 
 A relational database is the correct default for most systems. Choose something else when you can say which requirement it fails.
 
@@ -48,7 +48,7 @@ An index on `(user_id, status, created_at)` is like a phone book sorted by surna
 | `user_id = 5 AND status = 'open'` | Yes |
 | `user_id = 5 AND status = 'open' ORDER BY created_at` | Yes, and no sort is needed |
 | `status = 'open'` | Not efficiently: the first column is missing |
-| `user_id = 5 AND created_at > ...` | Partly: only `user_id` narrows the search |
+| `user_id = 5 AND created_at > ...` | Partly: `user_id` narrows the search, but the gap at `status` makes `created_at` much less useful. (PostgreSQL 18 and later can sometimes skip over such a gap) |
 
 Rule of thumb: equality columns first, then the range or sort column.
 
@@ -113,7 +113,7 @@ Each PostgreSQL connection is a process with real memory cost. 50 app servers wi
 4. Add read replicas (and handle replication lag).
 5. Partition big tables, and archive old data.
 6. Move one heavy workload to its own database.
-7. Shard. See [chapter 12](../3-distributed-systems/12-sharding.md).
+7. Shard. See [Sharding](../3-distributed-systems/12-sharding.md).
 
 [Figma's account](https://www.figma.com/blog/how-figmas-databases-team-lived-to-tell-the-scale/) shows a real team going through these steps on PostgreSQL.
 

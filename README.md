@@ -49,13 +49,13 @@ npm run serve     # then open http://localhost:4173
 | Diagram engine | `site/src/stage.js` |
 | Look | `site/src/style.css` |
 
-A new Markdown file in `content/` becomes a new station. It also needs a scene, or the build stops and tells you.
+A new Markdown file in one of the six lesson folders in `content/` becomes a new station. It also needs a scene in `site/src/scenes.js` and a simple example in `content/examples.mjs`, or the build stops and tells you.
 
 ## Put your own copy online
 
 1. Fork this repository, or push a copy to the `main` branch of your own public repository.
 2. In the repository, open **Settings → Pages** and set **Source** to **GitHub Actions**.
-3. Open the **Actions** tab and run **Deploy site**.
+3. Open the **Actions** tab. In a fork, first press the button that enables workflows. Then run **Deploy site**.
 
 Every later push to `main` rebuilds and publishes the site. It is made with plain JavaScript, SVG and CSS. The only package it needs is [marked](https://github.com/markedjs/marked), for building the pages.
 
@@ -65,7 +65,7 @@ Found a mistake, or a diagram that is wired wrongly? [Open an issue](https://git
 
 ## Sources
 
-Each lesson links to its sources. The Architect line draws on ideas from *Fundamentals of Software Architecture*, 2nd edition, by Mark Richards and Neal Ford (O'Reilly), explained in original words. Many data lessons draw on *Designing Data-Intensive Applications* by Martin Kleppmann (O'Reilly), also in original words. Two case studies and several additions were inspired by NeetCode's system design courses, also in original words.
+Each lesson links to its sources. The first three lessons of the Architect line draw on ideas from *Fundamentals of Software Architecture*, 2nd edition, by Mark Richards and Neal Ford (O'Reilly), explained in original words. Many data lessons draw on *Designing Data-Intensive Applications*, 2nd edition, by Martin Kleppmann and Chris Riccomini (O'Reilly), also in original words. Two case studies and several additions were inspired by NeetCode's system design courses, also in original words.
 
 Do not add the books or the videos, or text, transcripts, figures or frames from them, to this repository.
 

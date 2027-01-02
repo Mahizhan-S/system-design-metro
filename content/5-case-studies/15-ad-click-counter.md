@@ -22,17 +22,17 @@ Click -> Collector -> Kafka -> Stream processor -> OLAP store -> Dashboard
 
 ## Deep dives
 
-**Answer first.** The user should reach the advertiser at once. Record the event durably in the log, redirect, and count later.
+**Record, redirect, count later.** The user should reach the advertiser at once. Record the event durably in the log, redirect, and count later.
 
 **Event time and lateness.** Use one-minute windows by event time. Wait a little for late events, show early results, and correct them later. Billing closes after a day or more.
 
-**Duplicates.** Give each ad **impression** a signed ID. Count at most one click per ID, by keeping IDs seen recently in the processor's state. The signature also stops people inventing clicks.
+**Duplicates.** Give each ad **impression** a signed ID. Count at most one click per ID, by keeping IDs seen recently in the processor's state. The signature also stops people sending clicks for ads that were never shown. Bots that load real ads need the fraud checks below.
 
 **Exactly-once results.** The processor checkpoints its state and its log position together. Output rows are keyed by `(ad_id, minute)` and **replaced**, not added to, so writing again after a crash does no harm.
 
-**Hot ads.** One ad in a major event gets a large share. Split its key into `ad_id#0..9`, sum each, and combine in a second step.
+**Hot ads.** One ad in a major event gets a large share. Split its key into `ad_id#0..9`, choosing the part by a **hash of the impression ID**, so that both copies of a repeated click reach the same place. Sum each part, and combine in a second step.
 
-**Dashboards.** A columnar store such as ClickHouse or Druid, with per-minute data rolled up into hours and days.
+**Dashboards.** A columnar store such as ClickHouse, with per-minute data rolled up into hours and days. Check how your store replaces a row: ClickHouse's `ReplacingMergeTree` does it later, in the background, so ask for the newest version when you query (`FINAL`).
 
 **Fraud.** Simple filters in the stream, deeper analysis in batch. Billing uses the filtered result.
 

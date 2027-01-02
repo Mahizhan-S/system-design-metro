@@ -1,6 +1,6 @@
 # Storing data for big questions
 
-**Level:** advanced. **Needs:** chapters 06 and 19.
+**Level:** advanced. **Needs:** [NoSQL and choosing a database](../2-building-blocks/06-nosql-and-choosing-a-database.md) and [Inside storage engines](19-storage-engines.md).
 
 "Show order 4711" touches one row. "Which cakes sell best when it rains?" touches a billion. They need different stores, arranged in almost opposite ways.
 
@@ -23,7 +23,7 @@ Most warehouses use a **star schema**:
 - One huge **fact** table. Each row is something that happened: a sale, a click.
 - Small **dimension** tables around it: product, shop, customer, date. They answer who, what, where and when.
 
-Why a table for dates? So that you can ask about holidays, or rainy days, without calculating them each time.
+Why a table for dates? So that you can ask about holidays, weekends or seasons, without calculating them each time. (Rain depends on the place as well as the day, so weather gets its own table.)
 
 ## Store columns, not rows
 
@@ -42,7 +42,7 @@ The price: changing one row means touching every column file. So column stores c
 
 ## Prepare the popular answers
 
-If everyone opens the same dashboard, calculate it once. A **materialised view** is a saved result that is refreshed when the data changes. Fast to read, useless for any question you did not foresee. Keep the raw facts too.
+If everyone opens the same dashboard, calculate it once. A **materialised view** is a saved result. Some databases refresh it when the data changes, others on a schedule or when you ask, so it may be a little old. Fast to read, useless for any question you did not foresee. Keep the raw facts too.
 
 ## Warehouse, lake, and both
 

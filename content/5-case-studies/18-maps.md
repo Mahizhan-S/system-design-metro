@@ -19,10 +19,10 @@ Assume 1 billion daily users and 1 route each: about 11,600 routes/s. Assume 50 
 Phone --> CDN --> Object storage                  map tiles
   |
   +--> Route service --> Road graph (in memory, by region)
-  |          ^
-  |          +---------- current speed per road
-  |                              ^
-  +--> Location service --> Event log --> Stream job --> history
+  |                          ^
+  |                          +-- current speed per road --+
+  |                                                       |
+  +--> Location service --> Event log --> Stream job -----+--> history
 ```
 
 Two halves that barely touch: **showing** the map and **finding** the way.
@@ -44,9 +44,9 @@ Modern apps send **vector tiles**: shapes rather than pictures. They are smaller
 
 **Traffic.** Match each position to a road, as GPS can be several metres off. Calculate the average speed per road for each minute in a stream, and mix it with what is usual for that hour. Update edge weights, not routes. Precomputed shortcuts must be cheap to refresh when weights change, so this is a real design constraint.
 
-**Arrival time.** Add up the predicted time of each road *at the moment you will reach it*. Traffic an hour from now matters more than traffic there today at this minute.
+**Arrival time.** Add up the predicted time of each road *at the moment you will reach it*. For a road you reach in an hour, the traffic in an hour matters, not the traffic now.
 
-**On the road.** The phone keeps the route and nearby tiles, and follows GPS by itself. So directions carry on in a tunnel. Ask the server again only when the driver leaves the route, or when a much better one appears.
+**On the road.** The phone keeps the route and nearby tiles, and follows GPS by itself. So directions carry on without a mobile signal. In a tunnel GPS is lost too, so the phone estimates its position from the last speed and its motion sensors. Ask the server again only when the driver leaves the route, or when a much better one appears.
 
 **Everyone takes the shortcut.** If all drivers are sent down the same quiet street, it is no longer quiet. Spread them over routes that are nearly as good.
 

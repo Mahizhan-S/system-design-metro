@@ -1,6 +1,6 @@
 # Workflows that survive a crash
 
-**Level:** advanced. **Needs:** chapter 14.
+**Level:** advanced. **Needs:** [Transactions across services, and idempotency](14-transactions-and-idempotency.md).
 
 "Charge the card, book the courier, wait two days, ask for a review." Easy to write as five lines of code. But servers restart. What happens when yours dies between line two and line three?
 
@@ -20,13 +20,13 @@ def order(o):
     step(ask_for_review, o)
 ```
 
-It reads like ordinary code. Temporal, AWS Step Functions, Restate and DBOS work along these lines, each in its own way.
+It reads like ordinary code. Temporal, Restate, DBOS and AWS Lambda durable functions work this way, each with its own details. AWS Step Functions has the same goal, but you draw the steps as a state machine instead of writing ordinary code.
 
 ## The two rules you must follow
 
 **1. The function must do the same thing each time it is replayed.** No reading the clock, no random numbers, no direct network calls inside it. Put those in steps, so that their result is saved. If a replay takes a different path, the saved history no longer fits.
 
-**2. Every step must be safe to repeat.** The engine may crash **after** the card was charged and **before** writing that down. So it will charge again, unless you send an idempotency key. No engine can remove this gap. It can only promise to try until it knows.
+**2. Every step must be safe to repeat.** The engine may crash **after** the card was charged and **before** writing that down. So it will charge again, unless you send an idempotency key. No engine can remove this gap for calls to outside services. It can only promise to run the step **at least once**.
 
 ## Changing the code while it runs
 

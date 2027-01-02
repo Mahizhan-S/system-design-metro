@@ -1,6 +1,6 @@
 # Databases built for the cloud
 
-**Level:** advanced. **Needs:** chapters 11 and 19.
+**Level:** advanced. **Needs:** [Replication](../3-distributed-systems/11-replication.md) and [Inside storage engines](19-storage-engines.md).
 
 A classic database server owns its disk. If you need more disk, you move to a bigger machine. Cloud databases break that marriage, and it changes what is easy.
 
@@ -19,7 +19,7 @@ Many newer systems keep their data in object storage such as S3:
 |---|---|
 | Copies across zones, done for you | Tens of milliseconds per request, not a fraction of one |
 | Practically endless space | A fee for every request, so thousands of tiny writes are costly |
-| Many machines can read the same files | Files are replaced whole, never edited |
+| Many machines can read the same files | Files are normally replaced whole, not edited |
 
 So these systems **batch** writes, keep hot data in a local cache, and never change a file once written. The LSM tree fits well: its files are never edited either.
 
@@ -59,7 +59,7 @@ Spread out for a **reason**: too much data, survival of a lost machine, users fa
 <details><summary>Answers</summary>
 
 1. You pay for the machines for one hour and for cheap storage the rest of the time.
-2. You pay per request and each is slow. Collect writes in memory and in a log, then save larger files.
+2. You pay for every request, each one is slow, and the store may refuse some because there are too many. Collect writes in memory and in a log, then save larger files.
 3. When you have the people, and a need that no service meets: special hardware, an unusual feature, strict rules, or a scale where renting costs far more.
 
 </details>

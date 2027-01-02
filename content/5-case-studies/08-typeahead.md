@@ -4,7 +4,7 @@
 
 ## Requirements
 
-Top 10 suggestions for a prefix, under 100 ms end to end. 5 billion searches a day. New trends appear within an hour or so.
+Top 10 suggestions for a prefix, under 100 ms from sending the request to seeing the answer. 5 billion searches a day. New trends appear within an hour or so.
 
 ## Estimates
 

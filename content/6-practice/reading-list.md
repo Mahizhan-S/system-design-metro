@@ -6,17 +6,17 @@
 
 | Resource | Why | Price seen | Buy when |
 |---|---|---|---|
-| *Designing Data-Intensive Applications*, **2nd edition** (Kleppmann and Riccomini, 2026) | The best single book on this subject | Around $70 list for the paperback | You finish Part 2 |
+| *Designing Data-Intensive Applications*, **2nd edition** (Kleppmann and Riccomini, 2026) | The best single book on this subject | Around $70 list for the paperback | You finish Building blocks |
 | *Fundamentals of Software Architecture*, 2nd edition (Richards and Ford) | The source behind the Architect line | Check your local store | You want to become an architect |
-| *System Design Interview*, volumes 1 and 2 (Alex Xu) | Clear diagrams, interview format | Check your local store | You have interviews coming |
-| *Understanding Distributed Systems* (Roberto Vitillo) | Short, gentle route to Part 3 | [Author's site](https://understandingdistributed.systems/) | DDIA feels too heavy |
+| *System Design Interview*, volumes 1 and 2 (Alex Xu; volume 2 with Sahn Lam) | Clear diagrams, interview format | Check your local store | You have interviews coming |
+| *Understanding Distributed Systems* (Roberto Vitillo) | Short, gentle route into distributed systems | [Author's site](https://understandingdistributed.systems/) | DDIA feels too heavy |
 | *Database Internals* (Alex Petrov) | Storage engines in depth | [Author's site](https://www.databass.dev/) | You want to specialise in databases |
 
 If you are buying DDIA, get the **second** edition. If you already own the 2017 first, start with that. [Read alongside DDIA](read-alongside.md) matches the chapters of both to stations. See [the author's announcement](https://martin.kleppmann.com/2026/03/24/designing-data-intensive-applications-2e.html). Check your public library too: many offer O'Reilly access free.
 
 **Video courses.** If you own NeetCode's system design courses, [Watch alongside](watch-alongside.md) matches each video with a station.
 
-**Subscriptions, only for interviews.** A third-party comparison in October 2026 listed [Hello Interview](https://www.hellointerview.com/) Premium at $95 a year and [ByteByteGo](https://bytebytego.com/) at $189 a year. Hello Interview's core written course is free, so begin there. Confirm prices on their own sites.
+**Subscriptions, only for interviews.** [Hello Interview](https://www.hellointerview.com/pricing) Premium was around $90 a year and [ByteByteGo](https://bytebytego.com/) around $190 a year in late 2026. Both change often and have sales, so check their own sites. Hello Interview's core written course is free, so begin there.
 
 Skip bootcamps and expensive "system design certificates".
 
@@ -38,7 +38,7 @@ Skip bootcamps and expensive "system design certificates".
 - [System Design Primer](https://github.com/donnemartin/system-design-primer)
 - [System Design by Karan Pratap Singh](https://github.com/karanpratapsingh/system-design)
 - [System Design 101](https://github.com/ByteByteGoHq/system-design-101)
-- [Amazon Builders' Library](https://aws.amazon.com/builders-library/)
+- [Amazon Builders' Library](https://builder.aws.com/learn/topics/builders-library)
 - [Azure architecture patterns](https://learn.microsoft.com/en-us/azure/architecture/patterns/)
 - [Jepsen analyses](https://jepsen.io/analyses): what databases really do under failure
 - [Marc Brooker's blog](https://brooker.co.za/blog/)

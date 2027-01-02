@@ -126,8 +126,8 @@ export function runDay(own, d) {
   const okReads = d.reads * fa * (cached ? 0.8 + 0.2 * fr : fr), okWrites = d.writes * fa * fw;
   const served = (okFiles + okReads + okWrites) / people;
   const problem = served >= 0.98 ? null
-    : !primary ? 'db-dead' : fa < 0.999 && fa <= Math.min(fr, fw) ? (bots > load * 0.3 ? 'bots' : files > load * 0.35 && !own.cdn ? 'files' : 'app')
-    : fw < fr ? 'writes' : d.fail === 'cache' && own.cache ? 'cold-cache' : 'reads';
+    : !primary ? 'db-dead' : !apps ? 'no-app' : fa < 0.999 && fa <= Math.min(fr, fw) ? (bots > load * 0.3 ? 'bots' : files > load * 0.35 && !own.cdn ? 'files' : 'app')
+    : !own.queue && writeCost > DB * 0.7 ? 'writes' : d.fail === 'cache' ? 'cold-cache' : 'reads';
   return { served, problem, appUse: load / Math.max(1, appCap), dbUse: primary ? (writeCost * (1 + replicas) + readNeed) / (DB * (1 + replicas)) : 9, earned: Math.round(people * served * 0.62) + 60 };
 }
 export function buy(g, item) {

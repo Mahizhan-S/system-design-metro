@@ -5,11 +5,14 @@ import { fileURLToPath } from 'node:url';
 import { marked } from 'marked';
 import { scenes } from './src/scenes.js';
 import { simFor } from './src/sims-index.js';
+import { sims } from './src/sims.js';
 import { figure } from './src/art.js';
 import { examples, shortCourse } from '../content/examples.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url)), content = join(here, '../content'), dist = join(here, 'dist');
 const NAME = existsSync(join(here, 'src/interviews.js')) ? 'System Design Studio' : 'System Design Metro';
+// The 404 page can be shown at any depth, so it needs the address of the site.
+const repo = process.env.GITHUB_REPOSITORY?.split('/')[1] ?? '', BASE = repo && !repo.endsWith('.github.io') ? `/${repo}/` : '/';
 const LINES = [
   { dir: '1-foundations', key: 'f', name: 'Foundations' },
   { dir: '2-building-blocks', key: 'b', name: 'Building blocks' },
@@ -23,14 +26,15 @@ const strip = s => s.replace(/<[^>]+>/g, ' ').replace(/&quot;/g, '"').replace(/&
 const slugOf = (dir, file) => (dir === '5-case-studies' ? 'case-' : '') + basename(file, '.md');
 
 function parse(dir, file) {
-  let md = readFileSync(join(content, dir, file), 'utf8');
-  const raw = md.match(/^# (.+)$/m)[1], title = raw.replace(/^\d+\.\s*/, '');
+  let md = readFileSync(join(content, dir, file), 'utf8').replace(/\r\n/g, '\n');
+  const raw = md.match(/^# (.+)$/m)?.[1]; if (!raw) throw new Error(`${dir}/${file} has no "# Title" line`); const title = raw.replace(/^\d+\.\s*/, '');
   md = md.replace(/^# .+\n/, '').replace(/^\*\*Next:\*\*.*$/gm, '');
   // Links between files become links between pages.
   md = md.replace(/\]\((?!https?:)([^)#]+)\.md\)/g, (_, p) => { const parts = p.split('/'), f = parts.pop(), d = parts.length ? parts.pop() : dir; return `](${slugOf(d, f)}.html)`; });
   let meta = '';
   md = md.replace(/^\*\*(?:Level|Difficulty|Use this)[^\n]*$/m, m => { meta = m; return ''; });
-  const toc = [], used = new Set();
+  // The page itself uses these ids.
+  const toc = [], used = new Set(['main', 'menu', 'find', 'card', 'theme', 'search', 'q', 'hits', 'done', 'game', 'faults', 'cards', 'city', 'friends', 'train', 'progress', 'continue', 'interview', 'canvas', 'open']);
   let html = marked.parse(md).replace(/<h([23])>(.*?)<\/h\1>/g, (_, l, t) => {
     let id = strip(t).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 's'; while (used.has(id)) id += '-2'; used.add(id);
     if (l === '2') toc.push([id, t]); return `<h${l} id="${id}">${t}</h${l}>`;
@@ -55,18 +59,18 @@ const under = { 'game.html': 'practice.html', 'playground.html': 'practice.html'
 // The course menu beside every lesson. The line you are on is open.
 const side = (cur, open) => `<aside class="side" aria-label="Course">${lines.map(l => `<details class="l-${l.key}"${l === open ? ' open' : ''}><summary><span>${l.name}</span><em></em></summary><ol>${l.pages.map(p => `<li><a href="${p.slug}.html" data-slug="${p.slug}"${p === cur ? ' aria-current="page"' : ''}>${esc(p.title)}</a></li>`).join('')}</ol></details>`).join('')}</aside><div class="veil"></div>`;
 const page = ({ file, title, desc, body, cls = '', menu = '', script = 'app.js' }) => writeFileSync(join(dist, file), `<!doctype html>
-<html lang="en"${API ? ' data-api' : ''}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"${API ? ' data-api' : ''}><head><meta charset="utf-8">${file === '404.html' ? `<base href="${BASE}">` : ''}<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}${file === 'index.html' ? '' : ' · ' + NAME}</title><meta name="description" content="${esc(desc)}">
 <meta name="theme-color" content="#fbfdfc" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0c1f1d" media="(prefers-color-scheme: dark)">
 <script>try{const t=localStorage.getItem('sdm-theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
 <link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=Spline+Sans+Mono:wght@400;600&display=swap"><link rel="stylesheet" href="style.css"></head>
 <body class="${cls}"><a class="skip" href="#main">Skip to content</a>
-<header class="top">${menu ? '<button type="button" id="menu" aria-expanded="false">Lessons</button>' : ''}<a class="logo" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0b5750"/><path d="M4 22h9l7-12h8" fill="none" stroke="#ffb35c" stroke-width="5"/><circle cx="13" cy="22" r="4" fill="#fff"/><circle cx="20" cy="10" r="4" fill="#fff"/></svg><span translate="no">${NAME}</span></a>
+<header class="top">${menu ? '<button type="button" id="menu" aria-expanded="false">Menu</button>' : ''}<a class="logo" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0b5750"/><path d="M4 22h9l7-12h8" fill="none" stroke="#ffb35c" stroke-width="5"/><circle cx="13" cy="22" r="4" fill="#fff"/><circle cx="20" cy="10" r="4" fill="#fff"/></svg><span translate="no">${NAME}</span></a>
 <nav aria-label="Main">${nav.map(([h, t]) => `<a href="${h}"${h === (under[file] ?? (menu && !nav.some(n => n[0] === file) ? (LIB.includes(file) ? 'library.html' : 'index.html') : file)) ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>
 <div class="tools"><button type="button" id="find"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 4a6.500 6.500 0 1 0 .01 0M15.500 15.500 21 21"/></svg><span>Search lessons</span><kbd>/</kbd></button>${API ? '<button type="button" id="card"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 10h18M7 15h4"/></svg><span>Travel card</span></button>' : ''}<button type="button" id="theme" aria-label="Switch between light and dark"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg></button></div></header>
 ${menu ? `<div class="shell">${menu}<main id="main">${body}</main></div>` : `<main id="main">${body}</main>`}
-<footer><p>${NAME}. ${API ? 'Progress is saved in this browser. If you get a travel card, it is also saved on the server until you delete the card.' : 'Your progress is saved in this browser only. Nothing is sent anywhere.'}</p><p>The Architect line credits <em>Fundamentals of Software Architecture</em>, 2nd edition, by Mark Richards and Neal Ford. Several data lessons credit <em>Designing Data-Intensive Applications</em> by Martin Kleppmann. Sources are linked in each lesson.</p></footer>
+<footer><p>${NAME}. ${API ? 'Progress is saved in this browser. If you get a travel card, it is also saved on the server until you delete the card.' : 'Your progress is saved in this browser only. It is never sent anywhere.'}</p><p>The first three Architect lessons credit <em>Fundamentals of Software Architecture</em>, 2nd edition, by Mark Richards and Neal Ford. Several data lessons credit <em>Designing Data-Intensive Applications</em> by Martin Kleppmann and Chris Riccomini. Sources are linked in each lesson.</p></footer>
 <dialog id="search" aria-label="Search"><input type="search" id="q" placeholder="Search all lessons" aria-label="Search all lessons" autocomplete="off"><div id="hits"></div></dialog>
 <script type="module" src="app.js"></script>${script === 'app.js' ? '' : `<script type="module" src="${script}"></script>`}</body></html>`);
 
@@ -119,7 +123,10 @@ for (const f of readdirSync(join(here, 'src'))) copyFileSync(join(here, 'src', f
 
 // Fail the build on a broken internal link or a lesson without a scene.
 const bad = [];
-for (const f of readdirSync(dist).filter(f => f.endsWith('.html'))) for (const [, h] of readFileSync(join(dist, f), 'utf8').matchAll(/href="([^"]+)"/g)) { if (/^(https?:|#)/.test(h)) continue; if (!existsSync(join(dist, h.split('#')[0]))) bad.push(`${f} -> ${h}`); }
+for (const f of readdirSync(dist).filter(f => f.endsWith('.html'))) { const t = readFileSync(join(dist, f), 'utf8'), ids = [...t.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]); for (const x of new Set(ids.filter((x, i) => ids.indexOf(x) !== i))) bad.push(`${f}: id "${x}" is used twice`); for (const [, a] of t.matchAll(/href="#([^"]+)"/g)) if (!ids.includes(a)) bad.push(`${f} -> #${a}`); }
+for (const p of lessons) if (lessons.some(q => q !== p && q.slug === p.slug)) bad.push(`two lessons called ${p.slug}`);
+for (const [s, k] of Object.entries(simFor)) { if (!lessons.some(p => p.slug === s)) bad.push(`simulator without lesson: ${s}`); if (!sims[k]) bad.push(`no simulator called ${k}`); }
+for (const f of readdirSync(dist).filter(f => f.endsWith('.html'))) for (const [, h] of readFileSync(join(dist, f), 'utf8').matchAll(/(?<!<base )href="([^"]+)"/g)) { if (/^(https?:|#)/.test(h)) continue; if (!existsSync(join(dist, h.split('#')[0]))) bad.push(`${f} -> ${h}`); }
 for (const p of lessons) { if (!scenes[p.slug]) bad.push(`no scene for ${p.slug}`); if (!examples[p.slug]) bad.push(`no example for ${p.slug}`); }
 for (const s of [...Object.keys(examples), ...shortCourse]) if (!lessons.some(p => p.slug === s)) bad.push(`example without lesson: ${s}`);
 for (const s of Object.keys(scenes)) if (!lessons.some(p => p.slug === s)) bad.push(`scene without lesson: ${s}`);

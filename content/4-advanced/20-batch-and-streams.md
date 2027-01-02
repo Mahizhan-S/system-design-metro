@@ -1,6 +1,6 @@
 # 20. Batch and stream processing
 
-**Level:** advanced. **Needs:** chapter 09.
+**Level:** advanced. **Needs:** [Queues and streams](../2-building-blocks/09-queues-and-streams.md).
 
 - **Batch:** process a finished pile of data. "Yesterday's revenue." High throughput, hours of delay.
 - **Stream:** process events as they arrive, without end. "Fraud in the last minute." Low delay, harder to get right.

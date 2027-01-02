@@ -1,6 +1,6 @@
 # 13. Consistency and consensus
 
-**Level:** advanced. **Needs:** chapters 11 and 12. Expect to read this twice.
+**Level:** advanced. **Needs:** [Replication](11-replication.md) and [Sharding](12-sharding.md). Expect to read this twice.
 
 ## What makes distributed systems different
 

@@ -1,6 +1,6 @@
 # 15. Reliability
 
-**Level:** advanced. **Needs:** chapters 03 and 08.
+**Level:** advanced. **Needs:** [Numbers and estimation](../1-foundations/03-numbers-and-estimation.md) and [Load balancing, proxies and CDNs](../2-building-blocks/08-load-balancing-and-cdn.md).
 
 At scale, something is always broken. Reliability means that a broken part does not become a broken system.
 
@@ -53,7 +53,7 @@ def backoff(attempt, base=0.1, cap=10.0):
 
 ### Circuit breaker
 
-If a dependency keeps failing, stop calling it for a while.
+If a dependency keeps failing or timing out, stop calling it for a while.
 
 - **Closed:** normal.
 - **Open:** fail immediately, without calling.
@@ -83,7 +83,7 @@ Walk through the diagram and ask of each box and each arrow: what if this dies? 
 
 Less obvious shared points: DNS, certificates that expire, one cloud region, a configuration system, a deploy pipeline, and one person who knows the password.
 
-Use **N+1** or more, across separate zones. If you need 3 zones' worth of capacity to survive losing one, each of the 3 should run at no more than about 65%.
+Use **N+1** or more, across separate zones. With 3 zones, if you want to survive losing one, each should run at no more than about 65%. The two that remain must carry all the work, and 2 ÷ 3 is 67%.
 
 ## Limiting the blast radius
 
@@ -113,7 +113,7 @@ An untested backup is a hope. Restore regularly, and time it.
 
 1. Your service calls A, which calls B. Everyone makes 4 attempts. B is down. How many calls does B get per user request, if the user's client also makes 4?
 2. Is a slow dependency worse than a dead one?
-3. Should a payment service fail open or closed when the fraud check is down?
+3. When the fraud check is down, should a payment service allow payments (*fail open*) or refuse them (*fail closed*)?
 
 <details><summary>Answers</summary>
 

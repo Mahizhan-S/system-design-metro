@@ -25,12 +25,14 @@
 def allow(bucket, now, rate, capacity):
     elapsed = max(0, now - bucket["time"])
     bucket["tokens"] = min(capacity, bucket["tokens"] + elapsed * rate)
-    bucket["time"] = now
+    bucket["time"] = max(bucket["time"], now)
     if bucket["tokens"] >= 1:
         bucket["tokens"] -= 1
         return True
     return False
 ```
+
+When the answer is no, `Retry-After` is `(1 - tokens) / rate` seconds, rounded up.
 
 ## Design
 
@@ -42,7 +44,7 @@ Client -> API gateway [limiter] -> Services
 
 ## Deep dives
 
-**The race.** Two gateways read "1 token left" at the same moment and both allow. Read and update must be one atomic step, such as a **Lua script** in Redis.
+**The race.** Two gateways read "1 token left" at the same moment and both allow. Read and update must be one atomic step, such as a **Lua script** in Redis. Use the clock of Redis (`TIME`) in that script, because the clocks of two gateways never agree exactly.
 
 **Latency.** Redis adds about a millisecond. For very high traffic, each gateway can take small batches of tokens and count locally, accepting slight inaccuracy.
 

@@ -10,7 +10,7 @@
 
 ## Estimates
 
-1 million ÷ 4 = 250,000 location updates/s. Ride requests: perhaps 20 million a day, about 230/s. **Therefore:** locations need memory, not disk. Trips fit in a relational database.
+1 million ÷ 4 = 250,000 location updates/s. Ride requests: perhaps 20 million a day, about 230/s. **Therefore:** the newest locations belong in memory, not in a database. Trips fit in a relational database.
 
 ## Design
 
@@ -18,7 +18,7 @@
 Driver app --WebSocket--> Location service --> In-memory geo index (by city)
                                  +--> Kafka --> history, analytics
 Rider app --> Trip service --> Matching service --> geo index
-                   |                  +--> offer to driver
+                   |                  +--> reserve in Trips DB, then offer (through the Location service)
                    +--> Trips DB (source of truth)
 ```
 
@@ -32,18 +32,21 @@ Rider app --> Trip service --> Matching service --> geo index
 
 ```sql
 UPDATE drivers SET status = 'offered', ride_id = :ride, offer_expires = now() + interval '15 seconds'
-WHERE id = :driver AND status = 'available';
+WHERE id = :driver
+  AND (status = 'available' OR (status = 'offered' AND offer_expires < now()));
 ```
 
-One row changed means you have the driver. Zero means someone else was first, so try the next. Expired offers release the driver.
+One row changed means you have the driver. Zero means someone else was first, so try the next. An expired offer counts as available in the query itself, so a crash never leaves a driver stuck.
+
+**Accepting** is conditional too: it works only if the driver is still `offered` for **this** ride and the offer has not expired. Update the driver and the trip in one transaction. So a late "yes" cannot give one ride two drivers.
 
 **Batch matching.** Giving each rider the nearest driver at once is not best overall. Collecting requests for a couple of seconds and solving them together lowers the total wait.
 
-**Trip states.** `REQUESTED → OFFERED → ACCEPTED → ARRIVED → STARTED → COMPLETED`, plus cancellation. Allow only valid transitions, and record each as an event.
+**Trip states.** `REQUESTED → OFFERED → ACCEPTED → ARRIVED → STARTED → COMPLETED`, plus cancellation, and `OFFERED → REQUESTED` when a driver refuses or does not answer. Allow only valid transitions, and record each as an event.
 
 **Surge pricing.** Compare demand and supply per cell in a stream. Lock the quoted price for the rider.
 
-**Cells by city.** Cities are independent, so run them separately. One failing city does not affect the others.
+**One system per city.** Cities are independent, so run them separately. One failing city does not affect the others.
 
 ## Failure
 

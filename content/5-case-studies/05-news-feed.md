@@ -28,15 +28,19 @@ Posts: about 4,600/s. Feed loads: 2 billion a day, about 23,000/s. With 200 foll
 ```text
 Post -> Post service -> Posts DB
               +--> Queue -> Fan-out workers -> Feed cache (user -> list of post IDs)
+                                ^
+                            Follows DB (who follows this author?)
 
 Read -> Feed service -> Feed cache + celebrity posts -> load post details -> rank -> reply
 ```
 
 ## Deep dives
 
-**Sharding posts.** By post ID spreads the load evenly, but collecting one author's posts asks every shard. By **author ID**, "recent posts by this person" is one query on one shard. That is the question you ask all day, so choose the author, and cache the very popular ones. Store who follows whom by user as well.
+**Sharding posts.** By post ID spreads the load evenly, but collecting one author's posts asks every shard. By **author ID**, "recent posts by this person" is one query on one shard. Profiles, celebrity posts and rebuilding a feed all need that query, so choose the author, and cache the very popular posts.
 
-**Store IDs only** in the feed: 800 entries × about 16 bytes is under 13 KB per user. Edits and deletions then need a change in only one place.
+**Follows** are stored twice: by author ("who follows Ana?", for fan-out) and by follower ("whom does Bo follow?", for mixing in celebrities).
+
+**Store IDs only** in the feed: the post ID and the author ID, 8 bytes each. The author ID tells you which shard holds the post. 800 entries × 16 bytes is under 13 KB per user. Edits and deletions then need a change in only one place.
 
 **Skip inactive users.** Do not push to people who have not visited for a month. Build their feed when they return.
 

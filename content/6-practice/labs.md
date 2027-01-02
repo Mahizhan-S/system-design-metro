@@ -20,7 +20,7 @@ Reading gives you recognition. Building gives you understanding. Use any languag
 
 9. **LSM storage engine.** Log, memtable, sorted files, Bloom filter, compaction. *Break it:* `kill -9` during writes, then check every acknowledged write.
 10. **Distributed systems challenges.** [Gossip Glomers](https://fly.io/dist-sys/) from Fly.io, with automatic checking under network failures. Free and excellent.
-11. **Raft.** The [MIT 6.5840 labs](https://pdos.csail.mit.edu/6.824/schedule.html). Hard, and worth more than any book.
+11. **Raft.** The [MIT 6.5840 labs](https://pdos.csail.mit.edu/6.824/labs/lab-raft1.html). Hard, and worth more than any book.
 12. **RAG system** over your own notes, with hybrid search and an evaluation set of 50 questions.
 
 ## For your portfolio

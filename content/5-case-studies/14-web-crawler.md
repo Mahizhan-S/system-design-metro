@@ -9,7 +9,7 @@
 
 ## Estimates
 
-1 billion ÷ 2.6 million seconds ≈ 390 pages/s. At 100 KB each, 100 TB a month. Fetching is mostly waiting, so a few dozen machines with asynchronous I/O are enough.
+1 billion ÷ 2.6 million seconds ≈ 390 pages/s. At 100 KB each, 100 TB a month. Fetching is mostly waiting, so a few machines with asynchronous I/O are enough. Parsing and spare capacity add some more.
 
 ## Design
 
@@ -27,6 +27,8 @@ Seeds -> Frontier (URL queues) -> Fetchers -> Object storage
 - *Back queues* hold one site each, and each has a "next allowed time".
 
 A worker takes a site whose time has come, fetches one page, then sets its next time. Fetch speed per site stays low while total speed is high. Assign each site to one machine by hashing its name, so no coordination is needed.
+
+**robots.txt.** Before the first page of a site, fetch its `robots.txt` and keep it for up to a day. If the file does not exist (404), you may crawl. If the server fails (5xx), do not crawl for now.
 
 **Duplicate URLs.** Normalise first (lowercase host, remove fragments and tracking parameters). Then check a Bloom filter. A false positive skips a page, which is usually acceptable.
 

@@ -8,9 +8,9 @@ A design can be fast, reliable, cheap, and still do harm. Nobody else in the roo
 
 Loans, jobs, insurance, bail. One "no" from a person is bad luck. The same "no" from the same model used by every bank is a locked door.
 
-**Learning from the past repeats the past.** If a company mostly hired men, a model trained on its records will learn to prefer men. Deleting the "gender" column does not help, because other columns give it away: a postcode can stand for income or race, and a school for gender.
+**Learning from the past repeats the past.** If a company mostly hired men, a model trained on its records will learn to prefer men. Deleting the "gender" column is not enough, because other columns give it away: a postcode can stand for income or race, and a school for gender.
 
-A much-argued example is COMPAS, a score used in American courts. [ProPublica found](https://www.propublica.org/article/machine-bias-risk-assessments-in-criminal-sentencing) that among people who did **not** reoffend, Black defendants were almost twice as likely to have been marked high risk. The maker disagreed, and pointed to a different measure of fairness. Both sides had real numbers. Deciding what "fair" means is a human choice, and should be made openly.
+A much-argued example is COMPAS, a score used in American courts. [ProPublica found](https://www.propublica.org/article/machine-bias-risk-assessments-in-criminal-sentencing) that among people who did **not** reoffend within two years, Black defendants were almost twice as likely as white defendants to have been marked as higher risk (45% against 23%). The maker disagreed, and pointed to a different measure of fairness. Both sides had real numbers. Deciding what "fair" means is a human choice, and should be made openly.
 
 **Loops make it worse.** A low credit score costs someone a job. Without the job, they miss payments. The score falls, and looks as if it had been right all along.
 

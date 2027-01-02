@@ -1,6 +1,6 @@
 # One log, many views
 
-**Level:** advanced. **Needs:** chapters 14 and 20.
+**Level:** advanced. **Needs:** [Transactions across services, and idempotency](../3-distributed-systems/14-transactions-and-idempotency.md) and [Batch and stream processing](20-batch-and-streams.md).
 
 Your product data lives in a database, a cache, a search index, a warehouse and a recommendation model. That is five copies of the truth. Which one is right when they disagree?
 
