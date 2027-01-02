@@ -39,7 +39,7 @@ For several seats, do all in one transaction and always lock in the same order (
 
 **Payment finishes after the hold has expired.** Extend the hold when payment starts. When confirming, check that the hold is still yours. If it is not, refund automatically.
 
-**Waiting room.** Let people in at the rate the system can handle. Give each a signed place in the queue. This protects the database, and is fairer than rewarding whoever refreshes fastest. Randomising everyone who arrives before opening removes the advantage of bots.
+**Waiting room.** Let people in at the rate the system can handle. Give each a signed place in the queue. This protects the database, and is fairer than rewarding whoever refreshes fastest. Randomising everyone who arrives before opening means that being a millisecond faster, which bots are good at, no longer helps.
 
 **Seat map.** Send updates with SSE, a few seconds old at most. If someone clicks a taken seat, the hold fails politely.
 

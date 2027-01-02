@@ -25,7 +25,7 @@ If neither could have known about the other, they are **concurrent**. This has n
 
 Play with it above. Without rule 2, a reply can get a smaller number than its question.
 
-**A version vector** keeps a count for every machine. If one vector is ahead everywhere, it is newer. If each is ahead somewhere, the two events were concurrent, and someone must merge them.
+**A version vector** keeps a count for every machine. If one vector is ahead somewhere and behind nowhere, it is newer. If each is ahead somewhere, the two events were concurrent, and someone must merge them.
 
 ## Numbers are not enough
 

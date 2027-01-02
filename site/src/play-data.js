@@ -74,7 +74,7 @@ export const cards = [
   ['d', 'Which quorum rule makes reads overlap writes?', 'W + R > N.'],
   ['d', 'What is split brain?', 'Two nodes both believe they are the leader and accept writes.'],
   ['d', 'What does a fencing token do?', 'Lets storage reject an old leader or lock holder, because its number is lower.'],
-  ['d', 'Why not use hash % N for shards?', 'Changing N moves almost all keys. Consistent hashing moves about 1/N.'],
+  ['d', 'Why not use hash % N for shards?', 'Changing N moves most keys, such as 80% when going from 4 to 5. Consistent hashing moves about 1/N.'],
   ['d', 'Four properties of a good shard key?', 'Many values, even load, matches the main query, keeps related changes together.'],
   ['d', 'What does CAP really say?', 'During a network partition, choose consistency or availability.'],
   ['d', 'What does PACELC add?', 'Else, with no partition, you still choose between latency and consistency.'],
