@@ -48,7 +48,8 @@ function stage(el, scene) {
   function text(i) {
     const s = steps[i];
     num.textContent = `Step ${i + 1} of ${steps.length}`; h.textContent = s.t; p.textContent = s.x;
-    trip.replaceChildren(...s.routes.map(r => H('li', { className: r.kind }, ...(r.kind === 'ok' ? [] : [H('b', { textContent: r.kind === 'fail' ? 'Fails:' : 'In the background:' })]), ...r.stops.map(x => H('span', { textContent: nodes[x].label })))));
+    // A long list would push the buttons off the screen. The picture shows it better.
+    const many = s.routes.length > 5; trip.replaceChildren(...many ? [H('li', { className: 'ok', textContent: 'Every lit track is in use.' })] : s.routes.map(r => H('li', { className: r.kind }, ...(r.kind === 'ok' ? [] : [H('b', { textContent: r.kind === 'fail' ? 'Fails:' : 'In the background:' })]), ...r.stops.map(x => H('span', { textContent: nodes[x].label })))));
   }
   // Keep room for the longest step, so that the buttons stay where they are.
   const fit = () => { words.setAttribute('aria-live', 'off'); words.style.minHeight = ''; let m = 0; for (let i = 0; i < steps.length; i++) { text(i); m = Math.max(m, words.offsetHeight); } words.style.minHeight = m + 'px'; text(at); words.setAttribute('aria-live', 'polite'); };

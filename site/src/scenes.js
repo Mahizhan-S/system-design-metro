@@ -9,8 +9,9 @@ export const scenes = {
   ['Add a second app', 'A load balancer shares the work. This works only because the apps keep nothing between requests.', 'user>lb>app1>db>app1>lb>user;user>lb>app2>db>app2>lb>user'],
   ['Now the database struggles', 'You moved the bottleneck. Every app asks the same questions again and again.', 'app1>db;app2>db', { hot: 'db', note: { db: 'overloaded' } }],
   ['Remember the answers', 'A cache keeps popular results in memory, so most reads never reach the database.', 'app1>cache>app1;app2>cache>app2', { note: { cache: '95% hits' } }],
-  ['Do slow work later', 'Emails and image processing go into a queue. The user gets an answer at once, and a worker saves the result.', 'user>lb>app1>lb>user;~app1>q>w>db;~app2>q>w>db'],
-  ['Move files closer', 'A CDN serves images from a city near the user. Only the first request for a file goes on to your servers. Each part you see here solved one specific pain.', 'user>cdn>user;~cdn>lb>app2>lb>cdn'],
+  ['Do slow work later', 'Emails and image processing go into a queue. Both apps can add work to it. The user gets an answer at once, and a worker does the job later and saves the result.', 'user>lb>app1>lb>user;user>lb>app2>lb>user;~app1>q>w>db;~app2>q>w>db'],
+  ['Move files closer', 'A CDN serves images from a city near the user. Only the first request for a file goes on to your servers. Everything else still goes through the load balancer, to both apps.', 'user>cdn>user;~cdn>lb;user>lb>app1>lb>user;user>lb>app2>lb>user'],
+  ['The whole system', 'Now everything works together. Both apps look in the cache first, then in the database, and both leave slow work in the queue. Each part is here because it solved one pain.', 'user>cdn>user;~cdn>lb;user>lb>app1>cache>app1>db>app1>lb>user;user>lb>app2>cache>app2>db>app2>lb>user;~app1>q>w>db;~app2>q>w>db'],
 ] },
 '01b-inside-one-computer': { n: 'gpu:CPU@2,1 cache:CPU cache@2,2 app:Memory@2,0 st:Disk@1,0 user:You@1,1 net:Computer 2@4,2', s: [
   ['Open a program', 'It sleeps on the disk. Opening it copies it into memory, where the CPU can work with it.', 'user>gpu;st>app>gpu'],
