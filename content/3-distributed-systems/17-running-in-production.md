@@ -40,24 +40,7 @@ Every page should link to a runbook.
 
 ## Deploying safely
 
-| Method | How | Trade-off |
-|---|---|---|
-| Rolling | Replace a few servers at a time | Cheap. Two versions run together |
-| Blue-green | Switch between two full environments | Instant rollback, double the cost |
-| Canary | 1% of traffic first, then compare | Best risk control, needs good metrics |
-| Feature flag | Ship it switched off, enable gradually | Separates deploy from release. Old flags pile up |
-
-Configuration changes cause outages too, so roll them out with the same care.
-
-### Changing a database schema without downtime
-
-Old and new code run together, so each step must work with both. To rename a column:
-
-1. **Expand:** add the new column.
-2. Write to both, read the old.
-3. Backfill old rows in small batches.
-4. Read the new.
-5. **Contract:** stop writing the old, and later drop it.
+Most outages start with a change, so release in small steps: a few servers at a time, or to 1% of users first. Make going back easy, and treat configuration changes with the same care. The four ways to release are in [Kubernetes and careful releases](16b-kubernetes-and-releases.md). Changing the database at the same time is in [Changing data without breaking it](../2-building-blocks/10b-changing-data-safely.md).
 
 ## Capacity
 
@@ -74,7 +57,20 @@ Old and new code run together, so each step must work with both. To rename a col
 
 ## Cost
 
-Cost is a design constraint. The frequent surprises are data transfer between zones and out of the cloud, log volume, idle machines and forgotten storage. Work out **cost per user or per request**, and check that it falls as you grow.
+Cost is part of the design. Count four things: machines, storage, **data that moves**, and requests. Then add the time of the people who look after it.
+
+The moving data surprises most teams. An example: a message system takes in 1 GB a second and keeps 3 copies, each in another zone.
+
+- Every gigabyte travels to two other zones: 2 GB a second.
+- That is about 5.2 million GB in 30 days.
+- A typical cloud price between zones is $0.01 per GB for sending and again for receiving, so $0.02.
+- **Result: about $104,000 a month, only for copying.** No machine is paid for yet.
+
+(That was the list price at AWS in January 2027. Check yours.) Now the design question is clear: compress the messages, read from a copy in your own zone, or use a system that keeps its data in object storage.
+
+Divide the bill by your users or requests. A bill that doubles while users triple is good news.
+
+Save in this order: delete what nobody uses, choose smaller machines, keep logs for a shorter time, cache. Then get a discount by booking your steady load for a year or more. And remember that a cheap system that needs a full-time engineer is not cheap.
 
 ## Check yourself
 

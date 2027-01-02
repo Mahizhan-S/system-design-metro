@@ -4,8 +4,23 @@
 
 ## Requirements
 
-- Files sync across devices, work offline, can be shared, and keep versions.
-- Never lose a user's data. Small edits to large files sync quickly.
+**Functional**
+
+- A user who changes a file on one device finds the change on all the others.
+- A user can work offline, share a folder, and go back to an older version.
+
+**Non-functional**
+
+- **No change is ever lost silently,** even when two people edit offline.
+- A small change in a large file reaches other online devices within 5 seconds at p95.
+- 99.9% for syncing. Files already on the device always open.
+- Assumed: 10 million daily users, 20 changed files each, 1 MB of new data for each change.
+
+**Out of scope:** editing one document together at the same time. That is [the collaborative editor](16-collaborative-editor.md).
+
+## Estimates
+
+10 million × 20 = 200 million changes a day, or about 2,300 a second. New data: 200 TB a day, which is 73 PB a year before removing duplicates. **Therefore:** the list of files fits in a database that you can split by user. The contents belong in object storage, and every block you do not upload twice saves real money.
 
 ## Design
 

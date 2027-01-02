@@ -63,23 +63,9 @@ An index helps little when the condition matches much of the table, or when you 
 - **Isolated:** concurrent transactions do not see each other's half-finished work, to a chosen degree.
 - **Durable:** committed data survives a crash, usually via a **write-ahead log** flushed to disk first.
 
-### Isolation levels and what goes wrong
+### When two transactions meet
 
-| Anomaly | What happens |
-|---|---|
-| Dirty read | You see data that is later rolled back |
-| Non-repeatable read | You read a row twice and get different values |
-| Phantom | You repeat a search and new rows appear |
-| Lost update | Two people read 10, both add 1, and the result is 11 |
-| Write skew | Two doctors each see the other on call, and both go off call |
-
-| Level | Prevents |
-|---|---|
-| Read committed (PostgreSQL's default) | Dirty reads |
-| Repeatable read / snapshot | Also non-repeatable reads. Products differ on phantoms and lost updates |
-| Serializable | Everything: as if transactions ran one at a time |
-
-The same level name behaves differently across databases, so read the manual ([PostgreSQL's page](https://www.postgresql.org/docs/current/transaction-iso.html) is excellent).
+Two people read "stock: 10" at the same moment, both subtract 1, and both write 9. One sale has vanished. This is a **lost update**, and there are several relatives of it. How strictly a database keeps transactions apart is called the **isolation level**, and the usual default does not stop everything. The next lesson, [When transactions collide](05b-when-transactions-collide.md), shows each case.
 
 ### Fixing lost updates
 

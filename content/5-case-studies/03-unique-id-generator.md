@@ -4,7 +4,21 @@
 
 ## Requirements
 
-Unique across all machines, 64 bits, roughly ordered by time, 100,000 per second, no single point of failure.
+**Functional**
+
+- A program can ask for a new ID, and gets one that nobody else has or will get.
+
+**Non-functional**
+
+- IDs fit in 64 bits and are roughly in order of time.
+- 100,000 a second in total, each in under 1 ms.
+- No single point of failure: if one machine dies, the others continue.
+
+**Out of scope:** IDs that are impossible to guess, and numbers without gaps.
+
+## Estimates
+
+100,000 a second is 100 in each millisecond, over all machines. In 10 years that is about 32 trillion IDs, and 64 bits hold far more. **Therefore:** the size is no problem. The work is to agree without talking.
 
 ## Options
 

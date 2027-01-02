@@ -11,8 +11,8 @@ A free, playful course in system design, from complete beginner to architect. Ea
 
 ## What is inside
 
-- **[60 lessons](https://mahizhan-s.github.io/system-design-metro/)** on six lines: foundations, building blocks, distributed systems, advanced, architect, case studies
-- A **simple everyday example** at the top of every lesson, and a **short course** of twelve stations
+- **[66 lessons](https://mahizhan-s.github.io/system-design-metro/)** on six lines: foundations, building blocks, distributed systems, advanced, architect, case studies
+- A **simple everyday example** at the top of every lesson, and a **short course** of thirteen stations
 - **[21 simulators](https://mahizhan-s.github.io/system-design-metro/playground.html)**, such as a hash ring, a Raft election and a retry storm
 - **[Launch countdown](https://mahizhan-s.github.io/system-design-metro/game.html)**, a game about keeping a site alive
 - **[Fault finder](https://mahizhan-s.github.io/system-design-metro/faults.html)** and **[flashcards](https://mahizhan-s.github.io/system-design-metro/cards.html)** with spaced repetition

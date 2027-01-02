@@ -6,7 +6,23 @@ This combines [Replication](../3-distributed-systems/11-replication.md), [Shardi
 
 ## Requirements
 
-`put(key, value)` and `get(key)`, values up to 1 MB, hundreds of terabytes, low latency, always writable, adjustable consistency.
+**Functional**
+
+- A program can save a value under a key with `put(key, value)`, and read it with `get(key)`.
+- The caller can choose how careful each read and write is.
+
+**Non-functional**
+
+- Reads and writes answer in under 10 ms at p99 inside one region.
+- Writing continues when one machine, or a whole zone, is down.
+- A read may sometimes return an older value, unless the caller asks for more care.
+- Assumed: 200 TB of data, 500,000 operations a second, values up to 1 MB but mostly about 1 KB.
+
+**Out of scope:** searching by anything except the key, and transactions over several keys.
+
+## Estimates
+
+200 TB × 3 copies = 600 TB. With 4 TB on each machine, that is 150 machines. 500,000 operations a second, each touching up to 3 copies, is 1.5 million a second, or 10,000 on each machine. **Therefore:** the amount of data decides the number of machines. One of 150 machines is broken quite often, so failure is a normal day.
 
 ## Design
 

@@ -74,4 +74,4 @@ If doubling the traffic needs double the machines, that is **linear**, and good.
 
 **Go deeper:** [The Tail at Scale](https://research.google/pubs/the-tail-at-scale/) (free, short), [HdrHistogram](https://www.hdrhistogram.org/), and chapter 2 (Defining Nonfunctional Requirements) of *Designing Data-Intensive Applications*, 2nd edition, which shaped this lesson. In the first edition, read chapter 1.
 
-**Next:** [04. Designing APIs](04-designing-apis.md)
+**Next:** [What should it do, and how well?](03c-requirements.md)

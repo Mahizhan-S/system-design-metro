@@ -4,9 +4,19 @@
 
 ## Requirements
 
-- Upload, process and watch on any device and network.
-- Starts within 2 seconds, rarely pauses. Videos available minutes after upload.
-- 1 million uploads a day, 100 million daily viewers.
+**Functional**
+
+- A creator can upload a video.
+- A viewer can watch it on any device, on good and bad connections.
+
+**Non-functional**
+
+- Playing starts within 2 seconds at p95, and rarely stops.
+- 99.95% of plays start. An uploaded original is never lost.
+- A new video may take some minutes to be ready.
+- Assumed: 1 million uploads a day, 100 million viewers a day for 30 minutes each.
+
+**Out of scope:** live video, recommendations, comments and ads.
 
 ## Estimates
 

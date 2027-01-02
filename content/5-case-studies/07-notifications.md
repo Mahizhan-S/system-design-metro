@@ -4,14 +4,37 @@
 
 ## Requirements
 
-- Push, SMS and email, sent by many internal teams.
-- User preferences, quiet hours and unsubscribe.
-- Security codes within seconds. Marketing can wait.
-- 100 million a day, with large campaigns.
+**Functional**
+
+- Other teams can send a message to a user by push, SMS or email, with one call.
+- A user can choose what they want, set quiet hours, and unsubscribe.
+
+**Non-functional**
+
+- A login code is handed to the provider within 5 seconds at p99. Marketing may take an hour.
+- An accepted notification is never lost, and is rarely sent twice.
+- One broken provider does not stop the others.
+- Assumed: 100 million a day, and campaigns to 20 million people.
+
+**Out of scope:** writing and testing the texts, and measuring how well a campaign sells.
 
 ## Estimates
 
 About 1,200/s on average. A campaign to 20 million users in 30 minutes is about 11,000/s. **Therefore:** queues, with urgent traffic kept apart.
+
+## API and data
+
+```text
+POST /v1/notifications   { "id": "order_123_shipped", "user_id": "u7", "type": "order",
+                           "priority": "normal", "expires_at": "..." }   -> 202 Accepted
+PUT  /v1/users/{id}/preferences
+```
+
+`notifications(id PRIMARY KEY, user_id, type, status, expires_at)`
+
+`preferences(user_id, type, channel, allowed)` and `devices(user_id, token, platform)`
+
+`202` means "accepted, not yet sent". The sending team chooses the ID, so sending the same request twice is harmless.
 
 ## Design
 

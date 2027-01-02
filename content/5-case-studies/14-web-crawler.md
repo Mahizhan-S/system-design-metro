@@ -4,8 +4,18 @@
 
 ## Requirements
 
-- Fetch 1 billion pages a month, store them, and revisit pages that change.
-- Respect `robots.txt`, and never overload a site.
+**Functional**
+
+- It can start from a list of pages, and find more by following links.
+- It can store each page, and come back later to see whether it changed.
+
+**Non-functional**
+
+- At most one request every few seconds for each site, and it obeys `robots.txt`. This rule is stronger than speed.
+- 1 billion pages a month.
+- It survives the crash of any machine without starting again. Losing a few pages is fine, because it will come back.
+
+**Out of scope:** searching the pages, and pages that need a login.
 
 ## Estimates
 

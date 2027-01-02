@@ -25,7 +25,7 @@ A JWT is signed, **not** encrypted, so anyone can read what is inside. The usual
 In browsers, prefer cookies with `HttpOnly`, `Secure` and `SameSite` over local storage, which any injected script can read.
 
 - **OAuth 2.0** lets an app act for a user without their password.
-- **OpenID Connect** adds login on top of it ("Sign in with Google").
+- **OpenID Connect** adds login on top of it ("Sign in with Google"). Step by step: [Sign in with someone else](18b-signing-in.md).
 - Do not build your own. Use a well-known provider or library.
 
 Passwords: store only a slow, salted hash made with **Argon2id**, or scrypt if you cannot use it. bcrypt is for older systems, and it handles only 72 bytes of password. Never plain SHA-256. Offer passkeys or multi-factor login.
@@ -92,4 +92,4 @@ For each design, spend five minutes:
 
 **Go deeper (free):** [OWASP cheat sheets](https://cheatsheetseries.owasp.org/)
 
-**Next:** [19. Inside storage engines](../4-advanced/19-storage-engines.md)
+**Next:** [Sign in with someone else](18b-signing-in.md)

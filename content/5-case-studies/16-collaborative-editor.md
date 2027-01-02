@@ -4,9 +4,24 @@
 
 ## Requirements
 
-- Many people edit one document and see each other's changes within about 200 ms.
-- Your own typing appears instantly. Offline edits merge later.
-- Everyone ends with the same text. History and comments.
+**Functional**
+
+- Several people can edit one document, and see each other typing.
+- A user can edit offline, and the changes join later.
+- A user can go back to an older version.
+
+**Non-functional**
+
+- Your own typing appears at once. Others see it within 200 ms at p95.
+- **Everyone ends with the same text,** and no accepted change is lost.
+- 99.9%, and typing still works while the server is away.
+- Assumed: 10 million documents open at once, usually with 1 to 5 people, and at most 100.
+
+**Out of scope:** pictures, tables, and deciding who may open a document.
+
+## Estimates
+
+With about 2 people in each document and one small change a second from a tenth of them: 10 million × 2 ÷ 10 = 2 million changes a second. But one document gets only a few. **Therefore:** documents are easy to split over many servers, because each one is independent. The hard part is inside one document.
 
 ## Why it is hard
 

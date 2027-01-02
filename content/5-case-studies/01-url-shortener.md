@@ -4,9 +4,20 @@
 
 ## Requirements
 
-- Turn a long URL into a short one, and redirect visitors.
-- Optional custom names and expiry dates. Basic click counts.
-- Redirects under 100 ms at p99, highly available. A new link may take a moment to work everywhere.
+**Functional**
+
+- A user can turn a long address into a short one, with a name of their own if they like.
+- Anyone who opens the short address lands on the long one.
+- The owner can see how often a link was opened, and give it an end date.
+
+**Non-functional**
+
+- Redirects answer in under 100 ms at p99.
+- 99.99% of redirects succeed: a dead link is a broken poster, email or ad.
+- A link that was confirmed is never lost. It may take a moment to work everywhere.
+- Assumed: 100 million new links a month, 100 opens for each.
+
+**Out of scope:** accounts and payment, and detailed visitor statistics.
 
 ## Estimates
 

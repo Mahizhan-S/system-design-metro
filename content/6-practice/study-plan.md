@@ -23,10 +23,10 @@ Prefer videos? [Watch alongside](watch-alongside.md) shows which one fits each s
 
 ## If you have only 4 weeks before an interview
 
-- **Week 1:** [Numbers and estimation](../1-foundations/03-numbers-and-estimation.md), [Relational databases](../2-building-blocks/05-relational-databases.md), [Caching](../2-building-blocks/07-caching.md), [Queues and streams](../2-building-blocks/09-queues-and-streams.md), [Sharding](../3-distributed-systems/12-sharding.md) and [When transactions collide](../2-building-blocks/05b-when-transactions-collide.md).
-- **Week 2:** [Replication](../3-distributed-systems/11-replication.md), [Consistency and consensus](../3-distributed-systems/13-consistency-and-consensus.md), [Transactions across services](../3-distributed-systems/14-transactions-and-idempotency.md), [Reliability](../3-distributed-systems/15-reliability.md), then [the method](../5-case-studies/00-the-method.md).
+- **Week 1:** [Numbers and estimation](../1-foundations/03-numbers-and-estimation.md), [What should it do, and how well?](../1-foundations/03c-requirements.md), [Relational databases](../2-building-blocks/05-relational-databases.md), [Caching](../2-building-blocks/07-caching.md), [Queues and streams](../2-building-blocks/09-queues-and-streams.md), [Sharding](../3-distributed-systems/12-sharding.md) and [When transactions collide](../2-building-blocks/05b-when-transactions-collide.md).
+- **Week 2:** [Replication](../3-distributed-systems/11-replication.md), [Consistency and consensus](../3-distributed-systems/13-consistency-and-consensus.md), [Transactions across services](../3-distributed-systems/14-transactions-and-idempotency.md), [Reliability](../3-distributed-systems/15-reliability.md), then [the method](../5-case-studies/00-the-method.md) and [one full answer](../5-case-studies/00b-one-full-answer.md).
 - **Week 3:** URL shortener, rate limiter, news feed, chat, ticket booking.
-- **Week 4:** payments, ride hailing, video, and at least 4 spoken mock interviews.
+- **Week 4:** [Kafka in practice](../2-building-blocks/09b-kafka-in-practice.md) and [Kubernetes and careful releases](../3-distributed-systems/16b-kubernetes-and-releases.md), then payments, ride hailing, video, and at least 4 spoken mock interviews.
 
 ## Am I good yet?
 

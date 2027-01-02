@@ -4,13 +4,38 @@
 
 ## Requirements
 
-- One-to-one and group chats (up to 500), with history on several devices.
-- Delivered in under 500 ms when online, and by push notification when not.
-- No lost messages. Same order for everyone in a conversation.
+**Functional**
+
+- A user can write to one person, or to a group of up to 500.
+- A user can read the history on all their devices.
+- A user who is offline gets a push notification.
+
+**Non-functional**
+
+- A message arrives in under 500 ms at p99 when the other person is online.
+- An accepted message is never lost, and everyone in a chat sees the same order.
+- 99.99% of messages are accepted at the first try. "Online" and "last seen" may be a minute old.
+- Assumed: 50 million daily users with 40 messages each, 10 million online at once.
+
+**Out of scope:** voice and video calls, and end-to-end encryption.
 
 ## Estimates
 
 50 million daily users × 40 messages = 2 billion a day, about 23,000/s. At 10 million online at once and 100,000 connections per server, you need about 100 connection servers, plus spare.
+
+## API and data
+
+```text
+WebSocket  send     { client_msg_id, chat_id, text }   -> accepted { seq }
+           message  { chat_id, seq, from, text }       -> confirm { chat_id, seq }
+GET /v1/chats/{id}/messages?after=41                   -> what I missed
+```
+
+`messages(chat_id, bucket, seq, sender, text, sent_at, PRIMARY KEY ((chat_id, bucket), seq))`
+
+`members(chat_id, user_id, last_read_seq)`
+
+**The query that matters:** the newest messages of **one chat**. So the chat decides where a message is stored.
 
 ## Design
 
@@ -35,7 +60,7 @@ If Ana's connection drops before step 3, her phone resends with the same ID and 
 
 **Order.** Phone clocks cannot be trusted. Number messages per conversation, with one shard owning each. A global order is neither needed nor affordable.
 
-**Missed messages.** Push delivery may fail, so the **database is the truth**. Each device remembers, for each chat, the last number it has without a gap, and on reconnect asks for everything after it. A gap in the numbers means: fetch again. If Bo's phone does not confirm a message within a few seconds, the server sends it again. This one rule fixes most delivery problems.
+**Missed messages.** Push delivery may fail, so the **database is the truth**. Each device remembers, for each chat, the last number it has without a gap, and on reconnect asks for everything after it. A gap in the numbers means: fetch again. That one rule fixes most delivery problems. Also, if Bo's phone does not confirm a message within a few seconds, the server sends it again. If there is still no answer, it counts Bo as offline and sends a push notification.
 
 **Storage.** Partition by `(conversation_id, bucket)`, sorted by message number, in a wide-column store. The bucket is the message number divided by 10,000, rounded down. So "everything after 41" leads straight to the right partition, and no partition grows for ever.
 

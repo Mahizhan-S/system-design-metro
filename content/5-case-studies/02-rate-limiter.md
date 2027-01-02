@@ -4,10 +4,23 @@
 
 ## Requirements
 
-- Limit by user, API key or IP, with different rules for different endpoints.
-- Add under 5 ms. Work across many servers.
-- Tell the client clearly: `429`, `Retry-After`.
-- Decide what happens if the limiter itself fails.
+**Functional**
+
+- An operator can set limits by user, API key or IP address, with different rules for different endpoints.
+- A client that sends too much is refused with `429`, and is told when to come back (`Retry-After`).
+
+**Non-functional**
+
+- Adds under 5 ms to a request.
+- The count is shared by all gateways. Being a few requests off is acceptable.
+- If the limiter fails, the service behind it keeps working. You decide what happens then.
+- Assumed: 100,000 requests a second at the peak, 10 million active users.
+
+**Out of scope:** stopping large attacks on the network. That needs a CDN or a special provider.
+
+## Estimates
+
+One small record for each user, about 100 bytes with its key. 10 million × 100 bytes = 1 GB, so it fits in the memory of one machine. One Redis server handles roughly 100,000 simple operations a second, so the peak would fill it. **Therefore:** memory is no problem, and the operations are. Split the users over a few Redis servers.
 
 ## Algorithms
 

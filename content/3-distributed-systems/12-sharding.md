@@ -90,7 +90,9 @@ Software for businesses has a natural shard key: the customer, or **tenant**.
 | A schema or database for each | Strong separation. Easy to restore, move or delete one customer | Thousands of small databases to upgrade |
 | Mixed: small ones share, giants stay alone | Fits most real customer lists | You need a way to move a tenant as it grows |
 
-It also limits damage: a bad change tried on one shard hurts only the tenants there. And it helps with the law, since one customer's data can stay in one country.
+In shared tables, let the database enforce the separation, for example with PostgreSQL row-level security. Connect as a user that does not own the tables, because owners skip these rules by default. Give each tenant a limit, so that one **noisy neighbour** cannot slow the others.
+
+Sharding by tenant also limits damage: a bad change tried on one shard hurts only the tenants there. And it helps with the law, since one customer's data can stay in one country.
 
 ## Should shards move by themselves?
 

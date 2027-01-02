@@ -109,6 +109,8 @@ Non-functional requirements drive most of the architecture. A chat app for 50 co
 | Maintainability | Can a new engineer change it safely? |
 | Cost | What does it cost per user? |
 
+How to find them, and how to write them so that they can be tested: [What should it do, and how well?](03c-requirements.md)
+
 Availability and durability are different. A system can be down for an hour (poor availability) and lose nothing (good durability).
 
 ## Vertical and horizontal scaling

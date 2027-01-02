@@ -4,13 +4,39 @@
 
 ## Requirements
 
-- Post, follow, and see a feed of recent posts from people you follow.
-- Feed loads under 200 ms at p99. A post may take a few seconds to appear.
-- 200 million daily users, 2 posts and 10 feed loads each.
+**Functional**
+
+- A user can write a post, and follow other users.
+- A user can see a feed of recent posts from the people they follow.
+
+**Non-functional**
+
+- The feed opens in under 200 ms at p99.
+- 99.9% of feed requests succeed. An older feed is better than an error.
+- A new post may take a few seconds to appear. A saved post is never lost.
+- Assumed: 200 million daily users, each writing 2 posts and opening the feed 10 times.
+
+**Out of scope:** choosing the best order with machine learning, ads, and comments.
 
 ## Estimates
 
 Posts: about 4,600/s. Feed loads: 2 billion a day, about 23,000/s. With 200 followers on average, delivering each post to each follower is about 920,000 inserts/s. **Therefore:** fan-out is the main cost.
+
+## API and data
+
+```text
+POST /v1/posts                      { "text": "..." }          -> 201 { "id": "..." }
+GET  /v1/feed?after=<cursor>                                   -> 20 posts, newest first
+PUT  /v1/follows/{author_id}        (DELETE to unfollow)
+```
+
+`posts(author_id, post_id, text, created_at)`, split by `author_id`
+
+`followers(author_id, follower_id)` and `following(follower_id, author_id)`
+
+`feed:{user_id}` in the cache: the newest 800 post IDs
+
+**The query that matters:** the newest posts of everyone I follow. Everything below exists to make it cheap.
 
 ## Two approaches
 

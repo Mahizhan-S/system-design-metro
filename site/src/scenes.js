@@ -42,6 +42,14 @@ export const scenes = {
   ['The average hides it', 'Back to three calls. The dashboard says "average 40 ms". The people who waited a second disagree. Look at p99.', 'user>app>user', { note: { user: 'p99: 1 s' } }],
   ['Ask twice', 'No answer after 20 ms? Ask a copy as well, and use whichever replies first.', 'app>w3;app>w4>app>user', { hot: 'w3', note: { w4: '12 ms', app: '32 ms' } }],
 ] },
+'03c-requirements': { n: 'user:Client@0,2 doc1:Functional@0,0 doc2:Non-functional@3,2 phone:You@0,1 doc3:Not now@1,1 app:The design@3,1 cache:Cache@2,1 db1:Database@4,1 db2:Second copy@4,0', s: [
+  ['A vague wish', '"Build me a photo app. It must be fast and never break." You cannot design that yet. Ask back.', 'user>phone>user'],
+  ['What can people do?', '"A user can post a photo." This goes on the functional list. Video calls sound nice, but they go under "not now".', 'phone>doc1;phone>doc3', { note: { doc1: 'post a photo', doc3: 'video calls' } }],
+  ['How well?', '"Fast" becomes 200 ms for 99% of requests. "Never break" becomes 99.9%. Now they can be tested.', 'phone>doc2', { note: { doc2: '200 ms, 99.9%' } }],
+  ['The start of a design', 'The functional list needs an app and a database. So far, nothing more.', 'doc1>app>db1'],
+  ['A number adds a box', '"The feed may be one minute old." That allows a cache, and the cache makes it fast.', 'doc2>app>cache', { note: { doc2: '1 minute old', cache: 'because of speed' } }],
+  ['Another number', '"No photo may be lost." One copy is not enough, so a second one appears, in another building.', 'doc2>app>db1>db2', { note: { doc2: 'never lose one', db2: 'another building' } }],
+] },
 '04-designing-apis': { n: 'user:Client@0,2 lb:API gateway@3,2 app:Orders API@3,1 db:Orders@3,0 q:Jobs@4,1 w:Exporter@4,0', s: [
   ['A clear request', 'POST /orders with a token and an idempotency key. The gateway checks who is calling. Identity comes from the token, never from the body.', 'user>lb>app>db'],
   ['The reply gets lost', 'The order was saved, but the client never heard. Should it try again?', 'db>app>lb;!lb>user', { note: { lb: 'reply lost' } }],
@@ -101,6 +109,14 @@ export const scenes = {
   ['Remember what you did', 'The worker saves each message ID with its work, so it can skip a repeat. That is idempotency. Send the ID to an outside email service too, so that it can skip repeats.', '~q>w1', { note: { w1: 'seen, skip' } }],
   ['A poison message', 'This one fails every time. After five tries it moves aside, so that the rest can continue.', '!q>w2;~q>doc', { note: { doc: 'alert!' } }],
 ] },
+'09b-kafka-in-practice': { n: 'app:Sender@0,1 db1:Broker 1@1,1 db2:Broker 2@1,2 db3:Broker 3@1,0 w1:Reader A@3,1 w2:Reader B@4,2 doc:Offsets@4,0', s: [
+  ['One leader', 'Every message goes to the broker that leads this partition.', 'app>db1', { note: { db1: 'leader' } }],
+  ['Copies first', 'With acks=all, the leader answers only when the copies that keep up have it too.', 'app>db1>db2>db1>app;db1>db3>db1', { note: { app: 'acks=all' } }],
+  ['One falls behind', 'Broker 3 is too slow, so it leaves the list of in-sync copies. Two are still enough, and work goes on.', 'app>db1>db2>db1>app', { off: 'db3', note: { db3: 'not in sync' } }],
+  ['Read, work, then save', 'Reader A gets the message, does the work, and only then saves how far it is.', 'db1>w1>doc', { note: { doc: 'up to 7' } }],
+  ['Reader A dies', 'It did the work for message 8, but crashed before saving that. Kafka gives its partition to reader B.', '!w1>doc;doc>w2', { bad: 'w1', note: { doc: 'up to 7', w2: 'starts at 8' } }],
+  ['Once more', 'Reader B gets message 8 again. That is normal, so the work must be safe to repeat.', 'db1>w2>doc', { bad: 'w1', note: { w2: '8 again', doc: 'up to 8' } }],
+] },
 '10-files-and-search': { n: 'user:User@0,2 app:App@3,2 st:Object storage@0,0 db:Database@3,0 q:Changes@4,0 se:Search index@4,2 w:Video worker@2,0', s: [
   ['Ask permission', 'The user wants to upload 2 GB. The app saves the name, owner and size, then returns signed links, one for each part, valid for 15 minutes.', 'user>app>db>app>user'],
   ['Upload directly', 'The file goes straight to storage. Your app servers never touch it.', 'user>st', { note: { st: 'in parts' } }],
@@ -115,6 +131,14 @@ export const scenes = {
   ['Old code, new data', 'v1 reads a row with a field it has never heard of, and ignores it. That is forward compatibility.', 'db>app1', { note: { app1: 'phone? skip' } }],
   ['A shared description', 'A schema gives each field a number that is never reused, so old and new code agree.', '~doc>app1;~doc>app2', { note: { doc: 'phone = 4' } }],
   ['Someone reuses a number', 'Number 3 once meant "fax". Someone gives it to "phone" instead of 4. Old fax numbers are now read as phone numbers. Nothing crashes. The data is quietly wrong.', 'db>app2', { bad: 'doc', note: { doc: 'phone = 3', app2: 'an old fax no.' } }],
+] },
+'10c-from-laptop-to-production': { n: 'user:Your laptop@0,0 doc:Repository@1,0 w:Pipeline@2,0 st:Registry@3,0 app1:Staging@3,1 app2:Production@4,0 lock:Secrets@4,1', s: [
+  ['Save your change', 'You send your code to the repository. A machine takes over from here.', 'user>doc>w'],
+  ['A test fails', 'The pipeline builds and tests every change. This one is red, so it stops here. No user ever sees it.', '!w>st', { note: { w: '1 test failed' } }],
+  ['Pack it once', 'You fix it. Now the pipeline makes one sealed image, version 42, and puts it on the shelf.', 'user>doc>w>st', { note: { st: 'v42' } }],
+  ['Try it in staging', 'A copy of the real thing, without real users. Version 42 runs here first.', 'st>app1', { note: { app1: 'v42' } }],
+  ['Go live', 'The same image, not a new one. Only the configuration is different, and the password comes from the secrets manager.', 'st>app2;lock>app2', { note: { app2: 'v42' } }],
+  ['Errors! Go back', 'Do not search for the bug first. Start version 41 again, and then search in peace.', 'st>app2', { note: { st: 'v41', app2: 'v41 again' } }],
 ] },
 '11-replication': { n: 'user:User@0,2 app:App@1,2 db1:Leader@1,0 db2:Follower A@1,1 db3:Follower B@2,2', s: [
   ['One writes, all copy', 'All writes go to the leader. Followers receive the same changes.', 'user>app>db1;~db1>db2;~db1>db3'],
@@ -185,6 +209,14 @@ export const scenes = {
   ['Each owns its data', 'Orders and billing move out too. No one reads another\'s tables. You ask through the API or listen to events.', 'user>app>w1>db1;user>app>w2>db2;user>app>w3>db3', { cut: 'app-db', note: { app: 'only routes', db: 'retired' }, off: 'db' }],
   ['The trap', 'Here all three use billing\'s tables, so they must change together. That is a distributed monolith: all the cost, no benefit.', 'w1>db2;w2>db2;w3>db2', { cut: 'w1-db1 w3-db3', hot: 'db2', note: { db: 'retired', db1: 'not used', db2: 'shared!', db3: 'not used' }, off: 'db db1 db3' }],
 ] },
+'16b-kubernetes-and-releases': { n: 'phone:Visitors@0,1 lb:Service@1,1 app1:Pod 1@2,0 app2:Pod 2@2,2 doc:Measurements@2,1 lock:Kubernetes@3,1 user:You@4,1', s: [
+  ['Say what you want', '"Two copies of version 1, please." Kubernetes starts them and keeps watching.', 'user>lock;lock>app1;lock>app2', { note: { lock: '2 x v1' } }],
+  ['One name for both', 'Visitors call the service. It knows which pods are ready, and shares the work.', 'phone>lb>app1>lb>phone;phone>lb>app2>lb>phone', { note: { app1: 'v1', app2: 'v1' } }],
+  ['One dies at night', 'Wanted: two. Running: one. So Kubernetes starts a new pod 1. Nobody has to wake up, and pod 2 serves everyone until then.', 'lock>app1;phone>lb>app2>lb>phone', { note: { app1: 'new, starting', lock: '1 missing' } }],
+  ['Try version 2', 'Now you ask for a careful test. Pod 1 is replaced by version 2, and gets a small part of the visitors.', 'user>lock>app1;phone>lb>app1>lb>phone;phone>lb>app2>lb>phone', { note: { app1: 'v2: 1%', app2: 'v1' } }],
+  ['Compare', 'Compare both versions at the same moment, not with yesterday.', '~app1>doc;~app2>doc', { note: { doc: 'v2: more errors', app1: 'v2', app2: 'v1' } }],
+  ['Go back', 'Version 2 is worse. You ask for version 1 again, and Kubernetes replaces it.', 'user>lock>app1', { note: { lock: '2 x v1', app1: 'v1 again' } }],
+] },
 '17-running-in-production': { n: 'user:Users@0,1 lb:Router@1,1 app1:Version 1@3,1 app2:Version 2@1,2 doc:Dashboard@3,2', s: [
   ['A new version', 'Version 2 is ready and passed every test. Will it survive real users?', 'user>lb>app1'],
   ['Try 1%', 'The canary gets a tiny share of traffic. If it is bad, few people are affected.', 'user>lb>app1;user>lb>app2', { note: { app1: '99%', app2: '1%' } }],
@@ -206,6 +238,14 @@ export const scenes = {
   ['Just change the number', 'Mallory is signed in too, and changes 124 to 123 in the request. The service checks only the login, so Ana\'s invoice leaks.', 'user2>lb>app>db>app>lb>user2', { hot: 'app', note: { app: 'no owner check' } }],
   ['Check every object', 'The query now says WHERE id = 123 AND owner = Mallory. Nothing is found, so the answer is 404.', 'user2>lb>app>db>app>lb>user2', { note: { app: '404' } }],
   ['Expect a break-in', 'An attacker gets into the invoice service. It has access only to invoices, so the damage stops there. That is least privilege.', 'app>db', { hot: 'app', note: { app: 'broken into' } }],
+] },
+'18b-signing-in': { n: 'user:Your browser@1,1 app:The shop@2,1 lock:Login server@2,2 db:Shop API@4,1 phone:A thief@1,2', s: [
+  ['"Sign in"', 'The shop makes up a random secret and keeps it. It sends your browser away with a fingerprint of the secret.', 'user>app>user', { note: { app: 'keeps a secret' } }],
+  ['Show who you are', 'You type your password at the login server. The shop never sees it.', 'user>lock', { note: { lock: 'password OK' } }],
+  ['A code comes back', 'Your browser gets a short-lived code and carries it to the shop.', 'lock>user>app', { note: { user: 'one-time code' } }],
+  ['Swap it for tokens', 'The shop sends the code and its secret directly to the login server. They fit together, so it gets the tokens.', 'app>lock>app', { note: { lock: 'secret fits' } }],
+  ['A thief has the code', 'The thief stole the code, but not the secret. The login server refuses.', '!phone>lock', { note: { phone: 'code only' } }],
+  ['Ask the API', 'The API checks the token, and then also checks that this order is yours.', 'user>app>db>app>user', { note: { db: 'your order? yes' } }],
 ] },
 '19-storage-engines': { n: 'user:Client@0,1 app:Engine@1,1 doc:Log@1,0 cache:Memtable@2,1 st1:New file@4,1 st2:Older file@3,2 st3:Merged file@4,2 id:Bloom filter@1,2', s: [
   ['Log it first', 'The storage engine first appends the change to a log on disk. Appending is the fastest way to write to a disk.', 'user>app>doc', { note: { doc: 'safe' } }],
@@ -306,6 +346,15 @@ export const scenes = {
   ['Big picture', 'Simple boxes that cover every feature. Finish it before improving anything.', 'db>app'],
   ['Go deep', 'Find the hard part of this system. Offer two options and choose one.', 'app>w', { note: { w: 'about 17 minutes' } }],
   ['Break it', 'What fails first at 10 times the load? How would you notice?', 'w>lock>user'],
+] },
+'case-00b-one-full-answer': { n: 'user:Guest@0,1 doc:Requirements@0,0 app:Booking service@1,1 cache:Cache@1,0 db1:Bookings@2,1 db2:Copy@2,0 q:Queue@1,2 w:Mailer@2,2', s: [
+  ['Minute 0: ask', 'Look at free tables, book one, cancel it. Never book a table twice. Everything else can wait.', 'user>doc', { note: { doc: 'never twice' } }],
+  ['Minute 5: count', '12 bookings a second, but 3,500 looks. Therefore one database can take the writes, and reads need help.', 'user>doc', { note: { doc: '12/s and 3,500/s' } }],
+  ['Minute 13: the simple path', 'A guest books a table. The service saves it, with a copy on a second machine, and then answers. This must work before you improve anything.', 'user>app>db1>app>user;db1>db2'],
+  ['Help the reads', 'Free tables may be a few seconds old, so a cache can answer most looks.', 'user>app>cache>app>user', { note: { cache: '5 seconds' } }],
+  ['Email can wait', 'The confirmation goes through a queue. A slow mail server holds nobody up.', 'user>app>user;~app>q>w'],
+  ['Minute 23: go deep', 'Two guests book the same table in the same second. The database accepts one, and refuses the other.', 'user>app>db1>app>user', { note: { db1: 'one per slot', user: '"just taken"' } }],
+  ['Minute 40: break it', 'The database dies. A copy has every confirmed booking and takes over. Say this before you are asked.', 'user>app>db2>app>user', { bad: 'db1', note: { db2: 'new leader' } }],
 ] },
 'case-01-url-shortener': { n: 'user:Visitor@0,1 lb:Edge@2,1 app:Link service@3,1 cache:Cache@2,2 db:Links and counts@4,1 q:Clicks@3,2 w:Counter@4,2', s: [
   ['Create a link', 'Take the next number from a pre-reserved block, scramble it, and write it in base 62.', 'user>lb>app>db>app>lb>user', { note: { db: 'aZ3kP9x' } }],

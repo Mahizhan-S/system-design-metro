@@ -39,7 +39,7 @@ POST   /v1/orders/o_123/cancel  an action that is not simple CRUD
 
 **Offset:** `?limit=20&offset=10000`. Easy, and lets you jump straight to page 501. But the database reads and discards 10,000 rows, and if items are added or deleted while someone is paging, they see duplicates or miss items.
 
-**Cursor:** `?limit=20&after=<opaque cursor>`. The cursor encodes the last item seen, and the query becomes:
+**Cursor:** `?limit=20&after=<opaque cursor>`. The cursor encodes the last item seen. The query is below. If you have never seen SQL, come back to it after [Relational databases](../2-building-blocks/05-relational-databases.md):
 
 ```sql
 SELECT * FROM posts

@@ -27,7 +27,7 @@ A queue does not add capacity. If work arrives faster than it is processed **on 
 | Consumers | Compete for messages | Each group reads everything at its own position |
 | Replay | No | Yes: move the position back |
 | Order | Limited or optional | Guaranteed within a partition |
-| Good for | Jobs: send email, resize image | Events many systems need, analytics, CDC |
+| Good for | Jobs: send email, resize image | Events many systems need, analytics, copying every change out of a database (CDC) |
 
 Ask: is this a **command** for one worker, or an **event** that several teams may care about?
 
@@ -40,6 +40,8 @@ Ask: is this a **command** for one worker, or an **event** that several teams ma
 5. Partitions are copied to several brokers. With `acks=all` and a minimum of in-sync replicas, an acknowledged message survives a broker failure.
 
 Choosing the key: `user_id` keeps each user's events in order. A key that is too popular creates a hot partition. Changing the number of partitions changes which key goes where, so plan some room.
+
+Replicas, lag, rebalancing, and when Kafka is the wrong tool: [Kafka in practice](09b-kafka-in-practice.md).
 
 ## Delivery guarantees
 
@@ -90,4 +92,4 @@ Monitor the **age of the oldest message**. It means more than the count.
 
 **Go deeper (free):** [Kafka documentation](https://kafka.apache.org/documentation/), and the essay "The Log" by Jay Kreps (search the title)
 
-**Next:** [10. Files and search](10-files-and-search.md)
+**Next:** [Kafka in practice](09b-kafka-in-practice.md)

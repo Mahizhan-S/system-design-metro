@@ -46,23 +46,7 @@ You supply functions and the provider runs and scales them.
 
 ## Containers and Kubernetes
 
-A **container** packages an app with what it needs. **Kubernetes** runs containers over many machines: it restarts, scales, and rolls out. It is powerful and has a large learning and operating cost. A managed container service is enough for many teams.
-
-## Finding services
-
-Servers come and go, so names must map to current addresses: a registry (Consul, etcd), DNS, or Kubernetes Services.
-
-## Multi-tenancy
-
-Serving many business customers from one system:
-
-| Model | Isolation | Cost | Fits |
-|---|---|---|---|
-| Shared tables with `tenant_id` | Lowest | Lowest | Many small customers |
-| Schema per tenant | Middle | Middle | Hundreds of customers |
-| Database per tenant | Highest | Highest | Few, large or regulated customers |
-
-In shared tables, a forgotten `WHERE tenant_id = ?` leaks data. Enforce it centrally, for example with PostgreSQL row-level security. Connect as a user that does not own the tables, because owners skip these rules by default. Add limits per tenant to control **noisy neighbours**.
+A **container** packages an app with what it needs. **Kubernetes** keeps many of them running over many machines, and gives each service one fixed name, so that others can find it. Both have their own lessons: [From your laptop to the user](../2-building-blocks/10c-from-laptop-to-production.md) and [Kubernetes and careful releases](16b-kubernetes-and-releases.md).
 
 ## Replacing an old system
 
@@ -86,4 +70,4 @@ For real work, a design document needs: the problem, goals and **non-goals**, op
 
 </details>
 
-**Next:** [17. Running systems in production](17-running-in-production.md)
+**Next:** [Kubernetes and careful releases](16b-kubernetes-and-releases.md)

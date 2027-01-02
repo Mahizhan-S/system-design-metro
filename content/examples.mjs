@@ -5,6 +5,7 @@ export const examples = {
 '02-networking-and-the-web': 'You want to send a friend a letter. You look up the address (DNS), check that they are at home (connection), seal the envelope (encryption), then send it and wait for a reply (HTTP).',
 '03-numbers-and-estimation': 'How many pizzas for a party? 30 guests, 3 slices each, 8 slices in a pizza: about 12. You do not need the exact number, only enough to order before the shop closes.',
 '03b-measuring-speed': 'Ten friends meet for dinner, and you eat when the last one arrives. Nine are on time, and one is an hour late. The average delay is six minutes, yet nine people waited an hour.',
+'03c-requirements': '"Bake me a cake" sounds clear. For how many people? By when? Is anyone allergic to nuts? One cake with the same name can be a cupcake or a wedding cake. The questions come before the flour.',
 '04-designing-apis': 'A menu tells you what you can order and what it is called. You do not need to know how the kitchen works, and the kitchen can buy a new oven without printing a new menu.',
 '05-relational-databases': 'A library keeps one card for each book and one for each reader. A loan only says "card 12 has book 88". If the reader moves house, you correct one card.',
 '05b-when-transactions-collide': 'Two people share a bank account with $100. Both look at the balance, both see $100, and both take out $80. Each did nothing wrong, and the account is at minus $60.',
@@ -13,8 +14,10 @@ export const examples = {
 '07-caching': 'You keep milk in the fridge, so you need not go to the shop for every coffee. It saves a lot of time, but now and then you must check the date.',
 '08-load-balancing-and-cdn': 'In a supermarket, someone at the front says: "Till 4 is free." If a till breaks, nobody is sent there. A CDN is like a small shop in your own street with the most popular things.',
 '09-queues-and-streams': 'In a café you order, pay and get a number. You do not stand in the kitchen and wait. If twenty people arrive at once, the orders hang on a rail and are made one after another.',
+'09b-kafka-in-practice': 'A restaurant writes its orders in three notebooks, kept by three waiters. If one falls into the soup, the others still have every order. And a cook who forgot the last page reads it again, rather than guessing.',
 '10-files-and-search': 'You store suitcases in the cellar and keep a list of what is where. And the index at the back of a book tells you the page of a word, so you need not read the whole book.',
 '10b-changing-data-safely': 'A shop gets a new phone number. For a few months both numbers ring, because many customers still have the old card. Only when nobody calls the old number any more does the shop cancel it.',
+'10c-from-laptop-to-production': 'Your soup is wonderful at home. To sell it in a hundred shops, you seal it in a tin. Everyone gets exactly the soup that you tasted, and if a batch is bad, the shops put the previous one back on the shelf.',
 '11-replication': 'You give a copy of your key to a neighbour. If you lose yours, you can still get in. But when you change the lock, somebody has to bring them the new key.',
 '12-sharding': 'A phone book became too heavy, so it was split into A to L and M to Z. Each book is lighter. But "everyone in Park Street" now means looking through both.',
 '12b-what-can-go-wrong': 'You text a friend: "Dinner at eight?" No answer. Is the phone off? Did the message get lost? Did they say yes, and the reply got lost? You cannot know. Networks feel like this all the time.',
@@ -24,9 +27,11 @@ export const examples = {
 '14b-workflows-that-survive': 'You follow a recipe and tick off every step. The phone rings for an hour. When you come back, you look at the ticks and go on, and do not add the salt twice.',
 '15-reliability': 'A plane flies with two engines, and can land with one. Nobody believes that an engine never fails. They plan for the day when it does.',
 '16-architecture-styles': 'One large kitchen for everything is easy to run. Ten food trucks can each open and close alone, but now somebody has to drive the tomatoes around.',
+'16b-kubernetes-and-releases': 'A heater with a thermostat. You do not switch it on and off yourself. You say "20 degrees", and it keeps comparing and correcting, also at night while you sleep.',
 '17-running-in-production': 'A car has a speedometer, a fuel gauge and a warning lamp. You would not drive without them. And you learn what the lamp means before it lights up at night.',
 '17b-testing-the-unlikely': 'Firefighters do not wait for a fire to learn how the hose works. They burn an old building, on purpose, with everyone watching.',
 '18-security': 'A hotel key opens your room, not all of them, and it stops working when you leave. Losing one card is then annoying, and not a disaster.',
+'18b-signing-in': 'A hotel checks your passport at the desk and gives you a key card. The card opens your room and the pool until Sunday. The doors never see your passport, and the card does not open other rooms.',
 '19-storage-engines': 'You can put each receipt straight into the right folder (slow now, quick to find). Or throw them all into a box and sort it on Sunday (quick now, more work later).',
 '19b-storing-data-for-analysis': 'To find the average age in a class, you need one column of the register. Reading every pupil\'s full file would give the same answer, a week later.',
 '19c-databases-built-for-the-cloud': 'Renting a storage room and hiring movers separately: the room you keep all year, the movers only for two hours. You would not pay movers to sit next to your boxes.',
@@ -41,6 +46,7 @@ export const examples = {
 '26-decisions-risk-and-people': 'Years ago somebody put a fence across a field. Before you remove it, you want to know why. One written sentence would have saved you the search.',
 '27-doing-the-right-thing': 'A door with a step works well for most people. Someone in a wheelchair cannot enter, and nobody meant harm. They just never asked who might be standing outside.',
 'case-00-the-method': 'Before building a shelf, you ask what it should carry and measure the wall. People who start with the saw often build a lovely shelf for another room.',
+'case-00b-one-full-answer': 'You can read how to ride a bicycle, or watch somebody do it slowly once. This is the second one.',
 'case-01-url-shortener': 'A cloakroom ticket: you hand in a large coat and get a tiny number. Show the number, and you get the coat back.',
 'case-02-rate-limiter': 'A fairground gives each child ten tokens an hour. When they are used up, you wait for the next ones. So the quick children cannot keep the ride for themselves.',
 'case-03-unique-id-generator': 'Three ticket machines must never print the same number. So each prints its own letter first: A1, B1, C1. They never need to talk to each other.',
@@ -62,4 +68,4 @@ export const examples = {
 'case-19-message-queue': 'Letters go into a numbered book, in the order they come. Each reader keeps a bookmark. They can read at their own speed, or turn back a page.',
 };
 /** Short on time? These give you the whole picture. */
-export const shortCourse = ['01-what-is-system-design', '02-networking-and-the-web', '03-numbers-and-estimation', '05-relational-databases', '07-caching', '08-load-balancing-and-cdn', '09-queues-and-streams', '11-replication', '12-sharding', '15-reliability', 'case-00-the-method', 'case-01-url-shortener'];
+export const shortCourse = ['01-what-is-system-design', '02-networking-and-the-web', '03-numbers-and-estimation', '03c-requirements', '05-relational-databases', '07-caching', '08-load-balancing-and-cdn', '09-queues-and-streams', '10c-from-laptop-to-production', '11-replication', 'case-00-the-method', 'case-00b-one-full-answer', 'case-01-url-shortener'];

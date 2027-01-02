@@ -4,9 +4,19 @@
 
 ## Requirements
 
-- Count clicks per ad per minute. Dashboard within a minute.
-- Billing totals must be correct, despite duplicates and late data.
-- 10,000 clicks/s on average, 50,000 at peak.
+**Functional**
+
+- An advertiser can see the clicks on each ad, minute by minute.
+- The billing team gets the exact total of each day.
+
+**Non-functional**
+
+- The dashboard is at most 1 minute behind.
+- The billing total is exact, even with repeated and late events. A click that was accepted is never lost.
+- The person who clicks waits under 100 ms at p99 to be sent on. 99.99%.
+- Assumed: 10,000 clicks a second, 50,000 at the peak.
+
+**Out of scope:** showing the ads, and detecting organised fraud.
 
 ## Estimates
 

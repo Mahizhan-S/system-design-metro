@@ -6,10 +6,20 @@ Read [Queues and streams](../2-building-blocks/09-queues-and-streams.md) first. 
 
 ## Requirements
 
-- Publishers send messages to **topics**. Several **subscriptions** can each receive every message (fan-out).
-- At-least-once delivery. An accepted message is never lost.
-- Keep messages for 7 days. Order within a key.
-- 1 million messages a second, 1 KB each.
+**Functional**
+
+- A publisher can send a message to a **topic**.
+- Several **subscriptions** can each receive every message (fan-out).
+- A reader that crashed can continue where it stopped.
+
+**Non-functional**
+
+- **An accepted message is never lost,** even if a whole zone fails. Each is delivered at least once.
+- Messages with the same key stay in order, and are kept for 7 days.
+- Accepting takes under 20 ms at p99. 99.99%.
+- Assumed: 1 million messages a second, 1 KB each.
+
+**Out of scope:** delivering exactly once to other systems, and order over the whole topic.
 
 ## Estimates
 

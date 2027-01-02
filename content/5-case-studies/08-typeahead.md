@@ -4,7 +4,18 @@
 
 ## Requirements
 
-Top 10 suggestions for a prefix, under 100 ms from sending the request to seeing the answer. 5 billion searches a day. New trends appear within an hour or so.
+**Functional**
+
+- A user who types sees up to 10 suggestions for what they have typed so far.
+
+**Non-functional**
+
+- Suggestions appear within 100 ms of typing, or they are useless.
+- If suggestions fail, normal search still works. 99.9% is enough.
+- A new trend may take about an hour to appear.
+- Assumed: 5 billion searches a day, about 5 requests for each.
+
+**Out of scope:** the search itself, and personal suggestions.
 
 ## Estimates
 

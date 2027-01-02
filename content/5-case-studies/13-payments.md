@@ -4,11 +4,39 @@
 
 ## Requirements
 
-- Charge customers through an outside provider, refund, and pay sellers.
-- **Never charge twice. Never lose a payment.** Every cent can be explained.
-- Correctness comes before speed. 1 million payments a day is only about 12/s.
+**Functional**
 
-**Therefore:** this is not a scaling problem. Use a relational database and spend your effort on failure.
+- A customer can pay through an outside provider, and get a refund.
+- A seller gets their money.
+- An accountant can explain every cent.
+
+**Non-functional**
+
+- **A customer is never charged twice, and no payment is lost.**
+- An answer, even if it is "pending", comes within 5 seconds at p99.
+- 99.95% of payments can be started.
+- Assumed: 1 million payments a day.
+
+**Out of scope:** keeping card numbers yourself, and detecting fraud.
+
+## Estimates
+
+1 million a day is only about 12 a second. **Therefore:** this is not a scaling problem. Use one relational database, and spend your effort on failure.
+
+## API and data
+
+```text
+POST /v1/payments   { order_id, amount: 10000, currency: "EUR" }  + Idempotency-Key
+                    -> 201 { payment_id, status: "PROCESSING" }
+GET  /v1/payments/{id}
+POST /v1/refunds    { payment_id, amount }                        + Idempotency-Key
+```
+
+`payments(id, order_id, amount, currency, status, idempotency_key UNIQUE, provider_ref)`
+
+`ledger_entries(id, payment_id, movement, account, amount, UNIQUE (payment_id, movement, account))`
+
+**The query that matters:** which payments have been `PROCESSING` or `UNKNOWN` for too long? Index the status together with the time.
 
 ## Design
 

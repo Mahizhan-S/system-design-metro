@@ -4,10 +4,20 @@
 
 ## Requirements
 
-- Turn an address into a position, show a map, and give a good route with an arrival time.
-- Follow the driver, and use live traffic.
-- Assume the map data itself (roads, addresses) is supplied.
-- A few seconds to find a route is fine. Missing a turn is not.
+**Functional**
+
+- A user can find an address, and see a map.
+- A user can get a good route with an arrival time.
+- A driver is guided on the way, with live traffic.
+
+**Non-functional**
+
+- A route appears within 2 seconds at p95. Map pictures appear within 200 ms.
+- Guidance goes on without a connection, because missing a turn is worse than waiting.
+- 99.95%. Traffic may be a minute or two old.
+- Assumed: 1 billion daily users, one route each, and 50 million people navigating at the busiest time.
+
+**Out of scope:** making the map itself. Roads and addresses are supplied.
 
 ## Estimates
 

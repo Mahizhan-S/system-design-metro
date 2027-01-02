@@ -4,13 +4,38 @@
 
 ## Requirements
 
-- See nearby drivers, request a ride, be matched in seconds, follow the trip.
-- One driver has at most one ride offer at a time.
-- 1 million active drivers, each sending its location every 4 seconds.
+**Functional**
+
+- A rider can see drivers nearby, ask for a ride, and follow it.
+- A driver gets one offer at a time, and can accept or refuse it.
+
+**Non-functional**
+
+- A rider gets a driver within 10 seconds at p95, if one is free nearby.
+- **A driver is never given to two riders.**
+- A driver's position on the map may be 5 seconds old. An accepted trip is never lost.
+- 99.95%, and a problem in one city does not reach the others.
+- Assumed: 1 million active drivers, each sending a position every 4 seconds, and 20 million rides a day.
+
+**Out of scope:** prices, payment, and planning a ride for tomorrow.
 
 ## Estimates
 
 1 million ÷ 4 = 250,000 location updates/s. Ride requests: perhaps 20 million a day, about 230/s. **Therefore:** the newest locations belong in memory, not in a database. Trips fit in a relational database.
+
+## API and data
+
+```text
+WebSocket (driver)  position { lat, lng, at }      offer { ride_id, pickup } -> accept or refuse
+POST /v1/rides      { pickup, destination }        + Idempotency-Key  -> 201 { ride_id }
+GET  /v1/rides/{id}                                (live updates come over a WebSocket)
+```
+
+`drivers(id, status, ride_id, offer_expires)` and `rides(id, rider_id, driver_id, status, requested_at)`
+
+`cell -> drivers` in memory only
+
+**The query that matters:** which free drivers are near this point? An ordinary index cannot answer that well, which is why the map is cut into cells.
 
 ## Design
 

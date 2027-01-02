@@ -6,9 +6,19 @@ Read [Designing AI systems](../4-advanced/23-ai-systems.md) first.
 
 ## Requirements
 
-- Chat with a model, with streamed answers and saved history.
-- First word within 1 second at p95, then faster than reading speed.
-- Free and paid users. 10 million daily users, 10 messages each.
+**Functional**
+
+- A user can ask a question, and watch the answer appear word by word.
+- A user can go back to an old conversation.
+
+**Non-functional**
+
+- The first word appears within 1 second at p95. After that, words come faster than people read.
+- 99.9% of questions get an answer. When it is busy, paid users go first.
+- A finished conversation is never lost.
+- Assumed: 10 million daily users, free and paid, with 10 messages each.
+
+**Out of scope:** training the model, and pictures or voice.
 
 ## Estimates
 

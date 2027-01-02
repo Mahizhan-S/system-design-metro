@@ -6,7 +6,7 @@
 
 | Step | Minutes | What you produce |
 |---|---|---|
-| 1. Requirements | 5 | 3 core features, 3 to 4 quality targets, what is out of scope |
+| 1. Requirements | 5 | 3 functional, 3 to 4 non-functional, what is out of scope |
 | 2. Estimates | 3 | Only the numbers that will change a decision |
 | 3. Data and API | 5 | Main entities and 3 to 5 endpoints |
 | 4. High-level design | 10 | Boxes and arrows that satisfy every feature |
@@ -15,13 +15,19 @@
 
 ### 1. Requirements
 
+Write three short lists, and agree on them before you draw anything:
+
+- **Functional:** what a user can do. Three are enough.
+- **Non-functional:** how well, each with a number. Always cover speed, availability, and what may be old or lost.
+- **Out of scope:** what you leave out on purpose.
+
 Ask questions that change the design:
 - Who uses it, and how many?
 - Is it mostly reads or writes?
 - How fresh must data be? What may never be lost?
 - What is explicitly not included?
 
-Turn adjectives into numbers. "Fast" becomes "p99 below 200 ms".
+Turn adjectives into numbers. "Fast" becomes "p99 below 200 ms". If nobody can tell you, propose a number and say "assumed". More in [What should it do, and how well?](../1-foundations/03c-requirements.md)
 
 ### 2. Estimates
 
@@ -29,11 +35,11 @@ Requests per second, storage, and bandwidth if media is involved. End each with 
 
 ### 3. Data and API
 
-List entities and the **main queries**. The queries will choose your database and shard key.
+List entities and the **main queries**. Know the question before you design the table: the queries will choose your database and shard key.
 
 ### 4. High-level design
 
-Go through the features one at a time, tracing each request aloud. Begin simple, and get something complete before improving any part.
+Go through the features one at a time, tracing each request aloud. Point at each box: which requirement needs it? No answer, no box. Begin simple, and get something complete before improving any part.
 
 ### 5. Deep dives
 
@@ -73,5 +79,7 @@ What fails first at 10x? What happens if each part dies? Which three metrics wou
 - Defending a choice after learning it is wrong. Changing your mind for a good reason scores well.
 
 ## How to use the case studies
+
+First watch somebody do it: [One full answer, minute by minute](00b-one-full-answer.md).
 
 Each one is short on purpose. **Design it yourself for 30 minutes first**, on paper or [Excalidraw](https://excalidraw.com/). Then read, and write down what you missed. That list is your study plan.
