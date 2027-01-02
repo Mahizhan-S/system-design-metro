@@ -51,6 +51,19 @@ npm run serve     # then open http://localhost:4173
 
 A new Markdown file in one of the six lesson folders in `content/` becomes a new station. It also needs a scene in `site/src/scenes.js` and a simple example in `content/examples.mjs`, or the build stops and tells you.
 
+## Find your way around the code
+
+Both the code and the lessons can be searched as a map with [Graphify](https://github.com/Graphify-Labs/graphify). Its skill for Claude Code is already in this repository. The map itself is not, because it takes two seconds to make:
+
+```bash
+uv tool install graphifyy     # once. Later: uv tool upgrade graphifyy
+graphify update .             # again after you change something
+graphify query "how are the trains drawn?"
+open graphify-out/graph.html  # the map, in your browser
+```
+
+In Claude Code you can also type `/graphify`. The name on PyPI really has two y's.
+
 ## Put your own copy online
 
 1. Fork this repository, or push a copy to the `main` branch of your own public repository.

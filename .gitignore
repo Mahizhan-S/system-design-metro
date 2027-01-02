@@ -1,4 +1,12 @@
-node_modules/
+node_modules
 site/dist/
 .DS_Store
-.claude/
+.claude/*
+!.claude/skills/
+.claude/skills/*
+!.claude/skills/graphify/
+!.claude/settings.json
+!.claude/CLAUDE.md
+
+# Made by "graphify update ." in two seconds
+graphify-out/

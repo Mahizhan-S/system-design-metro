@@ -424,13 +424,13 @@ export const scenes = {
   ['Stream it', 'Words appear as they are made. Pressing stop frees the GPU at once.', 'gpu2>lb>app>user;~app>db'],
   ['Rush hour', 'New GPU servers take minutes to load the model, so people wait. Paid users go first, free users keep a share. Offer a smaller model.', 'user>app>q>app>user', { hot: 'q gpu1 gpu2', note: { q: 'you are 14th' } }],
 ] },
-'case-18-maps': { n: 'phone:Driver@1,0 cdn:Map tiles@1,1 st:Tile storage@1,2 app:Route service@2,0 db:Road graph@4,0 w:Traffic job@4,1 q:Positions@2,1', s: [
-  ['Draw the map', 'The phone works out which squares it needs and gets them from a CDN nearby.', 'phone>cdn>phone;~st>cdn', { note: { cdn: '/14/8508/5393' } }],
-  ['Find the way', 'Roads are a graph. The best route takes the least time, not the fewest kilometres.', 'phone>app>db>app>phone', { note: { db: 'weights = minutes' } }],
-  ['Too far to search', 'Across a continent there are millions of junctions. Use ready-made shortcuts for the middle.', 'app>db', { hot: 'db', note: { db: 'motorways only' } }],
-  ['Millions of helpers', 'Every phone reports its position. Together they show how fast each road is moving.', '~phone>q>w', { note: { q: '3.3M/s' } }],
+'case-18-maps': { n: 'phone:Driver@2,1 cdn:Map tiles@1,1 st:Tile storage@1,0 app:Route service@2,0 db:Road graph@3,0 app2:Location service@2,2 q:Positions@3,2 w:Traffic job@3,1', s: [
+  ['Draw the map', 'The phone works out which squares it needs and gets them from a CDN nearby. The CDN copies them from storage.', 'phone>cdn>phone;~st>cdn', { note: { phone: '/14/8508/5393' } }],
+  ['Find the way', 'Roads are a graph. The best route takes the least time, not the fewest kilometres.', 'phone>app>db>app>phone', { note: { db: 'weight = minutes' } }],
+  ['Too far to search', 'Across a continent there are millions of junctions. Ready-made shortcuts cover the middle, so the search stays small.', 'phone>app>db>app>phone', { note: { db: 'shortcuts ready' } }],
+  ['Millions of helpers', 'Phones that are navigating report their positions. Together they show how fast each road is moving.', '~phone>app2>q>w', { note: { q: '3.3M reports/s' } }],
   ['A jam ahead', 'The job raises the weight of that road. New routes now avoid it.', '~w>db;phone>app>db>app>phone', { note: { db: '5 min → 20 min' } }],
-  ['Into a tunnel', 'No signal, and no GPS. The phone already has the route and the tiles, and estimates its position from its speed.', '!phone>app', { note: { phone: 'works offline' } }],
+  ['Into a tunnel', 'No signal, and no GPS. The phone already has the route and the tiles, and estimates its position from its last speed.', '!phone>app2;!phone>app', { note: { phone: 'works offline' } }],
 ] },
 'case-19-message-queue': { n: 'app:Publisher@1,0 db1:Leader@3,0 db2:Copy in zone B@3,1 db3:Copy in zone C@4,2 w1:Payments@4,0 w2:Fraud check@2,1 lock:Control plane@3,2', s: [
   ['Append', 'The message goes to the end of the log. Nothing is ever changed in the middle.', 'app>db1', { note: { db1: '#42' } }],
